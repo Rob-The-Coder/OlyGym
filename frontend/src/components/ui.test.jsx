@@ -2,7 +2,7 @@
 import React, { act, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { Slider, Stepper, NumberField, numWidthCh, SLIDER_GRAB_PX } from './ui.jsx'
+import { Slider, Stepper, NumberField, numWidthCh, SLIDER_GRAB_PX, Progress } from './ui.jsx'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -142,5 +142,23 @@ describe('NumberField fit', () => {
 
     act(() => root.render(<Harness fit={false} />))
     expect(host.querySelector('input').style.width).toBe('')
+  })
+})
+
+describe('Progress', () => {
+  it('is one .m3-progress wrapper and one fill, with the value passed through verbatim', () => {
+    for (const value of [0, 42, 12.5]) {
+      act(() => root.render(<Progress value={value} />))
+      const bar = host.querySelector('.m3-progress')
+      expect(bar).toBeTruthy()
+      expect(bar.querySelectorAll('i')).toHaveLength(1)
+      expect(bar.querySelector('i').style.width).toBe(value + '%')
+    }
+  })
+
+  it('keeps the caller’s class beside its own', () => {
+    act(() => root.render(<Progress value={10} className="wprog" />))
+    const bar = host.querySelector('.wprog')
+    expect(bar.classList.contains('m3-progress')).toBe(true)
   })
 })

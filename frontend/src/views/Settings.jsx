@@ -15,7 +15,7 @@ import { checkForUpdate, checkForDevUpdate, downloadAndInstall, DEV_RELEASES_PAG
 import { starterPlanSheet, confirmSheet, importCoachPlan, importCoachPlanFromDrive, equipmentProfileSheet, effortHelpSheet, timePickerSheet, REMINDER_TIMES, weightClassesSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import { whatsNewSheet } from '../components/WhatsNew.jsx'
-import { Section, Row, SelectRow, Switch, Segmented } from '../components/ui.jsx'
+import { Section, Row, SelectRow, Switch, Segmented, Progress } from '../components/ui.jsx'
 
 // Web-only "Add to Home screen" hint, kept local now that lib/api.js is gone.
 const IS_ANDROID = /Android/.test(navigator.userAgent)
@@ -481,7 +481,7 @@ function workoutControlsSheet() {
 
 // Download progress sheet — receives a ref callback that exposes a (received, total) setter.
 // Uses forwardRef so the caller can push byte counts in without re-rendering the whole Settings tree.
-const DownloadProgress = forwardRef(function DownloadProgress(_, ref) {
+export const DownloadProgress = forwardRef(function DownloadProgress(_, ref) {
   const [pct, setPct] = useState(0)
   const [text, setText] = useState(t('Starting download…'))
   // Expose a setter the caller can invoke directly
@@ -497,9 +497,7 @@ const DownloadProgress = forwardRef(function DownloadProgress(_, ref) {
   return (
     <div style={{ textAlign: 'center', padding: '8px 0' }}>
       <h3>{t('Downloading update…')}</h3>
-      <div style={{ margin: '16px 0', height: 6, borderRadius: 3, background: 'var(--fill-3)', overflow: 'hidden' }}>
-        <div style={{ height: '100%', width: pct + '%', background: 'var(--acc)', borderRadius: 3, transition: 'width .2s' }} />
-      </div>
+      <div style={{ margin: '16px 0' }}><Progress value={pct} /></div>
       <div className="muted small">{text}</div>
     </div>
   )

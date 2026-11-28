@@ -272,6 +272,16 @@ export function Check({ checked, onChange, className = '', size, label }) {
   )
 }
 
+/* ============================ progress ============================ */
+
+// The app's one determinate progress treatment: a 6px wavy fill. `value` is a
+// percentage passed straight through — no rounding, no clamp — because the timer and
+// the Workout header already compute fractional widths, and the download rounds before
+// it gets here.
+export function Progress({ value = 0, className = '' }) {
+  return <div className={'m3-progress' + (className ? ' ' + className : '')}><i style={{ width: value + '%' }} /></div>
+}
+
 /* ============================ grouped list ============================ */
 
 // The inset-grouped list is the app's main structural primitive: a titled
