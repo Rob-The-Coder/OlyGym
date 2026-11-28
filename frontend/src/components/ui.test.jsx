@@ -161,4 +161,29 @@ describe('Progress', () => {
     const bar = host.querySelector('.wprog')
     expect(bar.classList.contains('m3-progress')).toBe(true)
   })
+
+  it('marks the fill’s end with one knob and publishes the value on the wrapper', () => {
+    for (const value of [0, 42, 12.5]) {
+      act(() => root.render(<Progress value={value} />))
+      const bar = host.querySelector('.m3-progress')
+      expect(bar.querySelectorAll('.m3-progress-knob')).toHaveLength(1)
+      expect(bar.style.getPropertyValue('--p')).toBe(value + '%')
+    }
+  })
+
+  it('drops the remainder track and its end dot over the last 5% of the row', () => {
+    for (const value of [0, 94]) {
+      act(() => root.render(<Progress value={value} />))
+      const track = host.querySelector('.m3-progress-track')
+      expect(track).toBeTruthy()
+      expect(track.querySelectorAll('.m3-progress-end')).toHaveLength(1)
+    }
+    for (const value of [95, 100]) {
+      act(() => root.render(<Progress value={value} />))
+      expect(host.querySelector('.m3-progress-track')).toBeNull()
+      expect(host.querySelector('.m3-progress-end')).toBeNull()
+    }
+    act(() => root.render(<Progress value={100} />))
+    expect(host.querySelector('.m3-progress i').style.width).toBe('100%')
+  })
 })

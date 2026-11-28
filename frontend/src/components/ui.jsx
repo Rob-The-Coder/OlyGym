@@ -274,12 +274,22 @@ export function Check({ checked, onChange, className = '', size, label }) {
 
 /* ============================ progress ============================ */
 
-// The app's one determinate progress treatment: a 6px wavy fill. `value` is a
-// percentage passed straight through — no rounding, no clamp — because the timer and
-// the Workout header already compute fractional widths, and the download rounds before
-// it gets here.
+// The app's one determinate progress treatment: the 6px wavy fill, the knob that marks its
+// exact end, the gap, then a muted remainder track to the row's edge. `value` is a percentage
+// passed straight through — no rounding, no clamp — because the timer and the Workout header
+// already compute fractional widths, and the download rounds before it gets here.
+const REMAINDER_MIN_PCT = 5
+
 export function Progress({ value = 0, className = '' }) {
-  return <div className={'m3-progress' + (className ? ' ' + className : '')}><i style={{ width: value + '%' }} /></div>
+  // The last 5% is too short for a gap plus a visible run of track, so the knob alone marks it.
+  const showRemainder = value < 100 - REMAINDER_MIN_PCT
+  return (
+    <div className={'m3-progress' + (className ? ' ' + className : '')} style={{ '--p': value + '%' }}>
+      <i style={{ width: value + '%' }} />
+      {showRemainder && <span className="m3-progress-track"><span className="m3-progress-end" /></span>}
+      <span className="m3-progress-knob" />
+    </div>
+  )
 }
 
 /* ============================ grouped list ============================ */
