@@ -322,7 +322,7 @@
      sheet title       title-large      22/500   (was 20/600)
      row title         body-large       16/400   (lists said 17)
      row subtitle      body-medium      14/400   (was 13)
-     big number        display-small    34/500   (was 30/600)
+     big number        display-small    36/500   (was 30/600)
      section label     label-medium     12/500   (was 13/400)
      button / chip     label-large      14/500   (already)
      tab label         label-small      11/500   (already)
@@ -338,7 +338,7 @@
 .lrow-v{font-size:16px}
 .item .ss{font-size:14px}
 
-.card .big{font-size:34px;font-weight:var(--m3-type-display-l-weight-emphasized);letter-spacing:var(--m3-type-display-l-track)}
+.card .big{font-size:36px;font-weight:var(--m3-type-display-s-weight-emphasized);letter-spacing:var(--m3-type-display-s-track)}
 .sect-t{font-size:12px;font-weight:var(--m3-type-label-m-weight);letter-spacing:var(--m3-type-label-m-track)}
 
 /* ============================================================================
@@ -894,7 +894,7 @@ h4.sec,.card h2{font-size:12px;font-weight:var(--m3-type-label-m-weight);letter-
   width:44px;height:44px;flex:none;border-radius:var(--m3-shape-full);display:grid;place-items:center;
   background:color-mix(in srgb,var(--m3-on-primary-container) 14%,transparent);font-size:22px;
 }
-.hero-t{font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.15}
+.hero-t{font-size:24px;font-weight:var(--m3-type-headline-s-weight-emphasized);letter-spacing:var(--m3-type-headline-s-track);line-height:1.15}
 .hero-s{font-size:14px;opacity:.82;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hero-acts{display:flex;align-items:center;gap:8px;margin-top:14px}
 .hero-acts .btn{flex:1}

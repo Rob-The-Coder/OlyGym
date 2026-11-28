@@ -53,6 +53,7 @@
 :root {
   --m3-type-display-l-weight: 400;   --m3-type-display-l-weight-emphasized: 500;
   --m3-type-display-m-weight: 400;   --m3-type-display-m-weight-emphasized: 500;
+  --m3-type-display-s-weight: 400;   --m3-type-display-s-weight-emphasized: 500;
   --m3-type-headline-l-weight: 400;  --m3-type-headline-l-weight-emphasized: 500;
   --m3-type-headline-s-weight: 400;  --m3-type-headline-s-weight-emphasized: 500;
   --m3-type-title-l-weight: 400;     --m3-type-title-l-weight-emphasized: 500;
@@ -67,6 +68,7 @@
 
   --m3-type-display-l-track:  -.012em;
   --m3-type-display-m-track:  -.012em;
+  --m3-type-display-s-track:  -.012em;
   --m3-type-headline-l-track: -.012em;
   --m3-type-headline-s-track: -.020em;
   --m3-type-title-l-track:    -.008em;
