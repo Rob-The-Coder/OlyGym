@@ -34,11 +34,14 @@ describe('the one progress indicator', () => {
     expect(count(bare(base), 'mask')).toBe(0)
   })
 
-  it('is a 6px pill track on the container-highest role', () => {
+  it('is a 6px pill with no track', () => {
     expect(track).toMatch(/height:\s*6px/)
-    expect(track).toMatch(/background:\s*var\(--m3-surface-container-highest\)/)
+    expect(track).toMatch(/background:\s*(?:transparent|none)/)
+    expect(track).not.toMatch(/--m3-surface-container-highest/)
     expect(track).toMatch(/border-radius:\s*var\(--m3-shape-full\)/)
     expect(track).toMatch(/overflow:\s*hidden/)
+    // index.css still paints the Workout header's track; the shared rule is what hides it.
+    expect(decls(base, '.wprog')).toMatch(/background:\s*var\(--surface-2\)/)
   })
 
   it('paints the fill with the accent and the wave', () => {
@@ -61,10 +64,14 @@ describe('the one progress indicator', () => {
     expect(workout).not.toMatch(/mask/)
   })
 
-  it('keeps the timer’s track at 6px without a second wave', () => {
+  it('keeps the timer’s 6px bar and neutralises its upstream track', () => {
     const timer = decls(components, '#timer .bar')
     expect(timer).toMatch(/height:\s*6px/)
-    expect(timer).not.toMatch(/mask|background|animation/)
+    expect(timer).toMatch(/background:\s*(?:transparent|none)/)
+    expect(timer).not.toMatch(/mask|animation/)
+    expect(timer).not.toMatch(/--surface-3|--m3-surface-container-highest/)
+    // index.css still paints the timer's track through its ID rule; this rule beats it.
+    expect(decls(base, '#timer .bar')).toMatch(/background:\s*var\(--surface-3\)/)
     // The fill is the shared rule now: the old `#timer .bar i` copy is gone.
     expect(decls(components, '#timer .bar i')).toBe('')
   })
