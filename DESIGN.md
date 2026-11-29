@@ -507,11 +507,16 @@ there is never a second row style for the same content.
 one context line, on `--m3-shape-l`. It replaces the `.tile` variants on Home, Stats, History and
 Competitions. It must never be a tile per number with an accent fill, and never a sparkline.
 
-**Progress indicator.** The existing 6px wavy fill (the mask already in `m3.components.css`) as the
-app's one determinate progress and loading treatment, used by the rest timer, the workout header and
-the update download. It replaces the bespoke inline bar in `DownloadProgress` (`Settings.jsx`). It
-must never be a spinner and never a third bar treatment; the `.mrow .bar` in the muscle balance is a
-data bar and stays straight.
+**Progress indicator.** The app's one determinate progress and loading treatment: a 6px row with four
+parts on one centreline — the wavy accent fill to the value (the mask and `m3flow` drift already in
+`m3.components.css`), an 8px accent knob on that boundary, a fixed 4px gap, then a 3px
+`--m3-outline` remainder track closed by a 3px accent dot. The knob's centre rides the fill's end and
+is held a radius inside the row at both ends; at 0% it sits flush left with the whole track and dot
+to its right, and inside the last 5% the track and dot drop out — there is no room for a gap plus a
+visible run of track — leaving the knob as the terminus. Used by the rest timer, the workout header
+and the update download; it replaces the bespoke inline bar in `DownloadProgress` (`Settings.jsx`).
+It must never be a spinner and never a third bar treatment; the `.mrow .bar` in the muscle balance is
+a data bar and stays straight.
 
 **Rejections.** No split button — the only candidate, Home's Start + "choose another", would
 duplicate the start screen, which §13 forbids. No floating toolbar — it would be a fifth floating
