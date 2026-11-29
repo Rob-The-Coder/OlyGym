@@ -277,4 +277,63 @@ describe('ButtonGroup', () => {
     expect(goal).toHaveBeenCalledTimes(1)
     expect(log).toHaveBeenCalledTimes(1)
   })
+
+  it('renders an options group as controlled xs segments with aria-pressed on the value', () => {
+    const onSelect = vi.fn()
+    const options = [
+      { value: 30, label: '1M' },
+      { value: 90, label: '3M' },
+      { value: 0, label: 'All', ariaLabel: 'All time' },
+    ]
+    act(() => root.render(
+      <ButtonGroup label="Range" className="seg-range" value={90} onSelect={onSelect} options={options} />
+    ))
+    const group = host.querySelector('.m3-btn-group')
+    expect(group.getAttribute('role')).toBe('group')
+    expect(group.getAttribute('aria-label')).toBe('Range')
+    expect(group.classList.contains('m3-btn-group-select')).toBe(true)
+    expect(group.classList.contains('seg-range')).toBe(true)
+
+    const buttons = [...group.querySelectorAll('button')]
+    expect(buttons).toHaveLength(3)
+    expect(buttons.map(b => b.textContent)).toEqual(['1M', '3M', 'All'])
+    for (const button of buttons) {
+      expect(button.classList.contains('btn')).toBe(true)
+      expect(button.classList.contains('plain')).toBe(true)
+      expect(button.classList.contains('xs')).toBe(true)
+    }
+    expect(buttons.map(b => b.getAttribute('aria-pressed'))).toEqual(['false', 'true', 'false'])
+    expect(buttons[2].getAttribute('aria-label')).toBe('All time')
+
+    // Controlled only, and the already-selected segment still reports its value: the caller
+    // owns the state, exactly like Segmented.
+    act(() => buttons[0].click())
+    act(() => buttons[1].click())
+    act(() => buttons[2].click())
+    expect(onSelect.mock.calls.map(call => call[0])).toEqual([30, 90, 0])
+  })
+
+  it('marks the connected action form and leaves the default group with no pressed state', () => {
+    act(() => root.render(
+      <ButtonGroup connected label="Move">
+        <Button>Up</Button>
+        <Button>Down</Button>
+      </ButtonGroup>
+    ))
+    const connected = host.querySelector('.m3-btn-group')
+    expect(connected.classList.contains('m3-btn-group-connected')).toBe(true)
+    expect(connected.classList.contains('m3-btn-group-select')).toBe(false)
+    expect(connected.querySelectorAll('button[aria-pressed]')).toHaveLength(0)
+
+    act(() => root.render(
+      <ButtonGroup label="Pair">
+        <Button>Goal</Button>
+        <Button>Log</Button>
+      </ButtonGroup>
+    ))
+    const plain = host.querySelector('.m3-btn-group')
+    expect(plain.classList.contains('m3-btn-group-connected')).toBe(false)
+    expect(plain.classList.contains('m3-btn-group-select')).toBe(false)
+    expect(plain.querySelectorAll('button[aria-pressed]')).toHaveLength(0)
+  })
 })

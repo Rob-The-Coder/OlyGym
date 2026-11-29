@@ -55,17 +55,35 @@
 .btn.sm{min-height:36px;padding:6px 16px;font-size:13px;border-radius:var(--m3-shape-full)}
 .btn.xs{min-height:28px;padding:4px 12px;font-size:12px;border-radius:var(--m3-shape-full)}
 
-/* --- button groups: peer actions sit flush inside one pill ----------------- */
-/* Two or three .btn children on the same object share one --m3-shape-full shape:
-   the outer corners keep the pill, the shared edges square off, and one hairline
-   in --m3-outline-variant marks each seam. The group acts, never selects: no gap,
-   no fill, no shadow of its own, and each child keeps its own variant and states. */
-.m3-btn-group{display:flex;width:fit-content;max-width:100%;border-radius:var(--m3-shape-full)}
-.m3-btn-group > .btn{width:auto;border-radius:0;box-shadow:none}
-.m3-btn-group > .btn:first-child{border-radius:var(--m3-shape-full) 0 0 var(--m3-shape-full)}
-.m3-btn-group > .btn:last-child{border-radius:0 var(--m3-shape-full) var(--m3-shape-full) 0}
-.m3-btn-group > .btn:only-child{border-radius:var(--m3-shape-full)}
-.m3-btn-group > .btn + .btn{box-shadow:inset 1px 0 0 var(--m3-outline-variant)}
+/* --- button groups: a chip row that selects, or a connected pill that acts -- */
+/* Two forms share the primitive. The default is a row of detached chips with a thin
+   gap: each child keeps its own fill, icons and states and takes the small radius. A
+   selectable group paints the chosen segment as one full accent pill and morphs its
+   radius as the selection moves. Peer actions that must read as one object opt into the
+   connected pill: the outer corners keep the full shape, the shared edges square off,
+   and one hairline in --m3-outline-variant marks each seam. */
+.m3-btn-group{display:flex;flex-wrap:wrap;width:fit-content;max-width:100%;gap:2px}
+.m3-btn-group > .btn{width:auto;border-radius:var(--m3-shape-s)}
+
+/* The explicit action form: the flush pill, unchanged from the group's first shape. */
+.m3-btn-group-connected{gap:0;border-radius:var(--m3-shape-full)}
+.m3-btn-group-connected > .btn{border-radius:0;box-shadow:none}
+.m3-btn-group-connected > .btn:first-child{border-radius:var(--m3-shape-full) 0 0 var(--m3-shape-full)}
+.m3-btn-group-connected > .btn:last-child{border-radius:0 var(--m3-shape-full) var(--m3-shape-full) 0}
+.m3-btn-group-connected > .btn:only-child{border-radius:var(--m3-shape-full)}
+.m3-btn-group-connected > .btn + .btn{box-shadow:inset 1px 0 0 var(--m3-outline-variant)}
+
+/* The selectable form: a quiet chip at rest, the accent pill when chosen. Only the
+   corners differ between the two states, so the row cannot reflow as the selection
+   moves. A press answers on the chip's own fill; `.btn.plain:active` would replace the
+   resting tint with a transparent layer and make an unselected chip flash. */
+.m3-btn-group-select > .btn{position:relative;background:var(--surface-2);color:var(--label-2);border-radius:var(--m3-shape-s)}
+.m3-btn-group-select > .btn[aria-pressed="true"]{background:var(--acc);color:var(--on-acc);border-radius:var(--m3-shape-full)}
+.m3-btn-group-select > .btn[aria-pressed="true"]:active{background:color-mix(in srgb,var(--on-acc) var(--m3-state-press),var(--acc))}
+.m3-btn-group-select > .btn[aria-pressed="false"]:active{background:color-mix(in srgb,var(--label) var(--m3-state-press),var(--surface-2))}
+/* The chips sit a thin gap apart, so their invisible hit area only grows vertically:
+   a wider one would cover a neighbour's box. */
+.m3-btn-group-select > .btn::before{content:'';position:absolute;inset:-8px 0}
 
 /* --- icon buttons: M3 gives them a round container and a state layer -------- */
 /* Square-on-press was the tell here too (index.css scaled to .92 over a square
@@ -526,8 +544,14 @@ h4.sec,.card h2{font-size:12px;font-weight:var(--m3-type-label-m-weight);letter-
 
 /* --- controls that move on their own --------------------------------------- */
 /* The segmented thumb travels further and settles; the switch knob overshoots
-   the way a physical toggle does. */
+   the way a physical toggle does. A selectable group's radius is the whole morph,
+   and the fill keeps its own transition so the accent does not snap while the
+   shape moves. */
 .seg-sel { transition: transform var(--m3-dur-long) var(--m3-ease-emphasized-decelerate) }
+.m3-btn-group-select > .btn {
+  transition: border-radius var(--m3-dur-medium) var(--m3-ease-emphasized),
+              background var(--fast) var(--ease);
+}
 .sw .knob {
   transition: transform var(--m3-dur-long) var(--m3-ease-spring),
               width var(--fast) var(--ease);
@@ -988,8 +1012,9 @@ h4.sec,.card h2{font-size:12px;font-weight:var(--m3-type-label-m-weight);letter-
 .seg-two button{padding:5px 11px;font-size:12px}
 
 /* A range control that shares its line with one other control (the balance map's "Hard" filter). */
-.seg-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.seg-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
 .seg-row .seg{margin-bottom:0;flex:1;min-width:0}
+.seg-row .m3-btn-group{margin-bottom:0;flex:1 1 0;min-width:0}
 .seg-row .btn{flex:none}
 
 /* History's four totals. Four across, and a step down in type: the numbers are short and the

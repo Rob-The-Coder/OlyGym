@@ -106,7 +106,7 @@ function MuscleBalance({ S }) {
     </CardHead>
     {view === 'balance' ? <>
       <div className="seg-row">
-        <Segmented className="seg-range" value={win} onChange={v => { setWin(v); setSel(null) }}
+        <ButtonGroup className="seg-range" value={win} onSelect={v => { setWin(v); setSel(null) }}
           options={rangeOpts([{ value: 7, label: t('Week') }])} />
         {rated && <Button size="sm" icon="flame" style={on ? { color: 'var(--yellow)' } : undefined}
           onClick={() => { setHard(h => !h); setSel(null) }}>{on ? t('Hard sets') : t('All sets')}</Button>}
@@ -168,7 +168,7 @@ function EffortCard({ S }) {
 
   return <div className="card">
     <CardHead title={t('Effort')} subtitle={t('how close to failure')} />
-    <Segmented className="seg-range" value={win} onChange={setWin} options={rangeOpts([])} />
+    <ButtonGroup className="seg-range" value={win} onSelect={setWin} options={rangeOpts([])} />
     {sum.rated === 0 ? <div className="muted small">{t('No rated sets in this period.')}</div> : <>
       <div className="row between" style={{ alignItems: 'flex-end', gap: 12 }}>
         <div>
@@ -393,7 +393,7 @@ export default function Stats() {
             <Button size="sm" icon="plus" onClick={() => bwSheet()}>{t('Log')}</Button>
           </ButtonGroup>
         </CardHead>
-        <Segmented className="seg-range" value={range} onChange={setRange} options={rangeOpts([])} />
+        <ButtonGroup className="seg-range" value={range} onSelect={setRange} options={rangeOpts([])} />
         <div className="chart"><LineChart points={bwPts} h={160} unit={S.unit} goal={S.targetW} /></div>
       </div>
 
