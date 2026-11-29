@@ -1067,7 +1067,7 @@ function ActiveWorkout() {
     })} icon="plus">{t('Add exercise')}</Button>
     {wc.exerciseButtons && A.entries.length > 0 && <>
       <div style={{ height: 6 }} />
-      <ButtonGroup>
+      <ButtonGroup connected>
         <Button size="sm" icon="chevronUp" aria-label={t('Move up')}
           disabled={!!work || !canMoveActiveWorkoutUnit(A, cur, -1)} onClick={() => moveCurrentUnit(-1)}>{t('Move up')}</Button>
         <Button size="sm" trailingIcon="chevronDown" aria-label={t('Move down')}

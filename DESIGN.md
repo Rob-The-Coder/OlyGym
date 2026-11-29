@@ -89,7 +89,7 @@ Rules that were decisions, not defaults:
 | A tappable piece of content | `.list > .item` | a `.lrow` |
 | A single choice in a row | `SelectRow` (opens a sheet) | a native `<select>` |
 | Several choices in a row | `MultiSelectRow` (toggle, then Done) | chips |
-| 2–5 exclusive short options | `Segmented` (`.seg-inline` inside a row) | tabs |
+| 2–5 exclusive short options | `Segmented` (`.seg-inline` inside a row), or `ButtonGroup`'s selectable form for a card's short filter set | tabs |
 | A number with −/+ | `Stepper` | a native number input |
 | A filter set | `.chip`, or `.chips.wrap` when the set is the sheet's body | a scroll strip that hides half the options |
 | An action beside a row | `.iconbtn` (36px, state layer) | a 48dp button in a list |
@@ -411,10 +411,12 @@ Six roles, from `m3.tokens.css`; each control takes one of them:
 `.coach-cta` (`:361`) follow to the same role. The wide tab bar's indicator follows at the container
 radius minus the 5px gap (so 11px beside 16). No seventh radius and no new shape token is added.
 
-**Where a control may change shape.** Only two: the Start FAB's press, whose disc rounds to
-`--m3-shape-xl` (the rule that ships today), and the exercise poster's expand, which grows to full
-width on `--m3-shape-l` (also shipping). Every other control keeps one shape and answers a press
-with a state layer, never a morph — the shape does not move because a finger landed on it.
+**Where a control may change shape.** Only three: the Start FAB's press, whose disc rounds to
+`--m3-shape-xl` (the rule that ships today), the exercise poster's expand, which grows to full
+width on `--m3-shape-l` (also shipping), and a selectable button group's segment, whose radius
+morphs between the `--m3-shape-s` chip and the `--m3-shape-full` pill as the selection moves.
+Every other control keeps one shape and answers a press with a state layer, never a morph — the
+shape does not move because a finger landed on it.
 
 ### 15.4 Type
 
@@ -453,7 +455,8 @@ and takes the stat tile's `title-l` role.
 **Spatial — travel or morph.** The sheet rising and the dialog popping (both `--m3-dur-long` +
 `--m3-ease-emphasized-decelerate`), the week editor's day reveal, the segmented thumb travelling, the
 tab bar's indicator growing, the Start FAB compressing and rounding, the exercise poster expanding,
-and the Workout's progress fill travelling to its new value on `--m3-dur-long` +
+a selectable group's segment morphing its radius from chip to pill as the selection moves, and the
+Workout's progress fill travelling to its new value on `--m3-dur-long` +
 `--m3-ease-emphasized-decelerate`.
 
 **Fade or state layer only.** The view change (`#app.vfade` stays a fade), toasts, content swaps and
@@ -473,11 +476,15 @@ direction may `!important` around it.
 Exactly four. Each replaces something already shipping, and none of them renames an existing
 primitive to claim it.
 
-**Button group.** Two to three connected buttons in one `--m3-shape-full` container, one filled at
-most, for peer actions on the same object or line — Stats' Goal/Log, Workout's Move up/Move down. It
-replaces the loose `.row` of separate `.btn`s. It lands on Stats and Workout first. It must never be
-navigation, never a segmented control (a group acts; a segment selects), and never destructive beside
-primary.
+**Button group.** One primitive with two forms. The action form is a row of detached chips for
+peer actions on the same object or line — Stats' Goal/Log — and its `connected` variant joins
+those chips into one `--m3-shape-full` container with a hairline seam when they must read as a
+single object: Workout's Move up/Move down. The selectable form is a short exclusive filter set —
+the chosen segment a full accent pill, the rest `--m3-shape-s` chips with a `2px` gap, the radius
+morphing as the selection moves — and each segment carries `aria-pressed`; it allows four or five
+options, and Stats' three range filters are its first home. It replaces the loose `.row` of
+separate `.btn`s. It lands on Stats and Workout first. It must never be navigation and never
+destructive beside primary.
 
 **Expressive list item.** The loop screens' row: a 48px neutral leading glyph, a `title-m` title, one
 meta line and a trailing affordance, on the `--m3-shape-l` container. It replaces `.item` on Plan's

@@ -536,13 +536,21 @@ export function Button({ variant = 'plain', size, icon, trailingIcon, children, 
   )
 }
 
-// Two or three peer actions on the same object, connected as one pill. The group is
-// presentational: children keep their own variant, icons, labels and handlers; the
-// seam and the outer corners are drawn by .m3-btn-group in m3.components.css.
-export function ButtonGroup({ label, className = '', children }) {
+// A small set of buttons on one line, in two forms. Selectable (`options`): the chosen
+// segment is a full accent pill, the rest are small-radius chips with a thin gap, and the
+// radius morphs when the selection moves. Action (`children`): the caller's buttons as they
+// are, detached chips by default; `connected` joins peer actions into the one flush pill
+// where the seam, not a gap, reads as "these act on the same object".
+export function ButtonGroup({ label, className = '', children, value, onSelect, options, connected = false }) {
+  const form = 'm3-btn-group' + (connected ? ' m3-btn-group-connected' : '') + (options ? ' m3-btn-group-select' : '')
   return (
-    <div className={(className ? className + ' ' : '') + 'm3-btn-group'} role="group" aria-label={label}>
-      {children}
+    <div className={(className ? className + ' ' : '') + form} role="group" aria-label={label}>
+      {options
+        ? options.map(o => (
+          <Button key={o.value} size="xs" aria-pressed={o.value === value} aria-label={o.ariaLabel}
+            onClick={() => onSelect && onSelect(o.value)}>{o.label}</Button>
+        ))
+        : children}
     </div>
   )
 }
