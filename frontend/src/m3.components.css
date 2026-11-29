@@ -55,6 +55,18 @@
 .btn.sm{min-height:36px;padding:6px 16px;font-size:13px;border-radius:var(--m3-shape-full)}
 .btn.xs{min-height:28px;padding:4px 12px;font-size:12px;border-radius:var(--m3-shape-full)}
 
+/* --- button groups: peer actions sit flush inside one pill ----------------- */
+/* Two or three .btn children on the same object share one --m3-shape-full shape:
+   the outer corners keep the pill, the shared edges square off, and one hairline
+   in --m3-outline-variant marks each seam. The group acts, never selects: no gap,
+   no fill, no shadow of its own, and each child keeps its own variant and states. */
+.m3-btn-group{display:flex;width:fit-content;max-width:100%;border-radius:var(--m3-shape-full)}
+.m3-btn-group > .btn{width:auto;border-radius:0;box-shadow:none}
+.m3-btn-group > .btn:first-child{border-radius:var(--m3-shape-full) 0 0 var(--m3-shape-full)}
+.m3-btn-group > .btn:last-child{border-radius:0 var(--m3-shape-full) var(--m3-shape-full) 0}
+.m3-btn-group > .btn:only-child{border-radius:var(--m3-shape-full)}
+.m3-btn-group > .btn + .btn{box-shadow:inset 1px 0 0 var(--m3-outline-variant)}
+
 /* --- icon buttons: M3 gives them a round container and a state layer -------- */
 /* Square-on-press was the tell here too (index.css scaled to .92 over a square
    fill). Sizes stay wherever a screen overrides them; the shape just rounds. */

@@ -535,3 +535,14 @@ export function Button({ variant = 'plain', size, icon, trailingIcon, children, 
     </button>
   )
 }
+
+// Two or three peer actions on the same object, connected as one pill. The group is
+// presentational: children keep their own variant, icons, labels and handlers; the
+// seam and the outer corners are drawn by .m3-btn-group in m3.components.css.
+export function ButtonGroup({ label, className = '', children }) {
+  return (
+    <div className={(className ? className + ' ' : '') + 'm3-btn-group'} role="group" aria-label={label}>
+      {children}
+    </div>
+  )
+}

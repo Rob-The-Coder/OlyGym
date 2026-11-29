@@ -18,7 +18,7 @@ import {
   hasEffort, displayScale, scaleName, toScale, avgRir, effortSummary, effortWeeks,
   effortHistogram, isHardSet, HARD_RIR
 } from '../lib/effort.js'
-import { Button, CardHead, Segmented, SelectRow, Row } from '../components/ui.jsx'
+import { Button, ButtonGroup, CardHead, Segmented, SelectRow, Row } from '../components/ui.jsx'
 import { competitionBests, sortedMeets, totalOf } from '../lib/competition.js'
 import { tappable } from '../lib/use-sheet-keyboard.js'
 
@@ -388,10 +388,10 @@ export default function Stats() {
     <div className="cols">
       <div className="card">
         <CardHead title={t('Body weight')}>
-          <div className="row" style={{ gap: 8 }}>
+          <ButtonGroup>
             <Button size="sm" icon="target" style={S.targetW ? { color: 'var(--yellow)' } : undefined} onClick={goalSheet}>{S.targetW ? fmtNum(S.targetW) : t('Goal')}</Button>
             <Button size="sm" icon="plus" onClick={() => bwSheet()}>{t('Log')}</Button>
-          </div>
+          </ButtonGroup>
         </CardHead>
         <Segmented className="seg-range" value={range} onChange={setRange} options={rangeOpts([])} />
         <div className="chart"><LineChart points={bwPts} h={160} unit={S.unit} goal={S.targetW} /></div>
