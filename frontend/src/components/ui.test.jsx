@@ -2,7 +2,7 @@
 import React, { act, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { Slider, Stepper, NumberField, numWidthCh, SLIDER_GRAB_PX, Progress } from './ui.jsx'
+import { Slider, Stepper, NumberField, numWidthCh, SLIDER_GRAB_PX, Progress, Button, ButtonGroup } from './ui.jsx'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -185,5 +185,96 @@ describe('Progress', () => {
     }
     act(() => root.render(<Progress value={100} />))
     expect(host.querySelector('.m3-progress i').style.width).toBe('100%')
+  })
+})
+
+describe('ButtonGroup', () => {
+  it('connects two or three Button children in one role="group" container, in order', () => {
+    for (const labels of [['Goal', 'Log'], ['Prev', 'Move', 'Next']]) {
+      act(() => root.render(
+        <ButtonGroup>{labels.map(l => <Button key={l}>{l}</Button>)}</ButtonGroup>
+      ))
+      const groups = host.querySelectorAll('.m3-btn-group')
+      expect(groups).toHaveLength(1)
+      expect(groups[0].getAttribute('role')).toBe('group')
+      const buttons = [...groups[0].querySelectorAll('.btn')]
+      expect(buttons).toHaveLength(labels.length)
+      expect(buttons.map(b => b.textContent)).toEqual(labels)
+    }
+  })
+
+  it('takes the accessible name and the caller class only when given', () => {
+    act(() => root.render(<ButtonGroup><Button>One</Button></ButtonGroup>))
+    const unnamed = host.querySelector('.m3-btn-group')
+    expect(unnamed.getAttribute('aria-label')).toBeNull()
+    expect(unnamed.className).toBe('m3-btn-group')
+
+    act(() => root.render(
+      <ButtonGroup label="Body weight" className="bw-pair"><Button>One</Button></ButtonGroup>
+    ))
+    const named = host.querySelector('.m3-btn-group')
+    expect(named.getAttribute('aria-label')).toBe('Body weight')
+    expect(named.classList.contains('m3-btn-group')).toBe(true)
+    expect(named.classList.contains('bw-pair')).toBe(true)
+  })
+
+  it('passes each child’s icons, name, disabled state and handler straight through', () => {
+    const goal = vi.fn()
+    const log = vi.fn()
+    act(() => root.render(
+      <ButtonGroup>
+        <Button icon="target" aria-label="Goal" onClick={goal}>75</Button>
+        <Button trailingIcon="plus" aria-label="Log" disabled onClick={log}>Log</Button>
+      </ButtonGroup>
+    ))
+    const [first, second] = host.querySelectorAll('.m3-btn-group .btn')
+    expect(first.querySelectorAll('.icn')).toHaveLength(1)
+    expect(second.querySelectorAll('.icn')).toHaveLength(1)
+    expect(first.getAttribute('aria-label')).toBe('Goal')
+    expect(second.getAttribute('aria-label')).toBe('Log')
+    expect(first.disabled).toBe(false)
+    expect(second.disabled).toBe(true)
+
+    act(() => first.click())
+    expect(goal).toHaveBeenCalledTimes(1)
+    expect(log).not.toHaveBeenCalled()
+  })
+
+  it('keeps at most one filled child and never a variant on the container', () => {
+    act(() => root.render(
+      <ButtonGroup>
+        <Button variant="primary">Save</Button>
+        <Button>Cancel</Button>
+      </ButtonGroup>
+    ))
+    expect(host.querySelectorAll('.m3-btn-group .btn.primary')).toHaveLength(1)
+    expect(host.querySelector('.m3-btn-group').className).toBe('m3-btn-group')
+
+    act(() => root.render(
+      <ButtonGroup>
+        <Button>Goal</Button>
+        <Button>Log</Button>
+      </ButtonGroup>
+    ))
+    expect(host.querySelectorAll('.m3-btn-group .btn.primary')).toHaveLength(0)
+    expect(host.querySelector('.m3-btn-group').className).toBe('m3-btn-group')
+  })
+
+  it('renders the Goal/Log pair with both labels and both handlers live', () => {
+    const goal = vi.fn()
+    const log = vi.fn()
+    act(() => root.render(
+      <ButtonGroup>
+        <Button size="sm" icon="target" style={{ color: 'var(--yellow)' }} onClick={goal}>75</Button>
+        <Button size="sm" icon="plus" onClick={log}>Log</Button>
+      </ButtonGroup>
+    ))
+    const buttons = [...host.querySelectorAll('.m3-btn-group .btn')]
+    expect(buttons.map(b => b.textContent)).toEqual(['75', 'Log'])
+    expect(buttons[0].style.color).toBe('var(--yellow)')
+    act(() => buttons[0].click())
+    act(() => buttons[1].click())
+    expect(goal).toHaveBeenCalledTimes(1)
+    expect(log).toHaveBeenCalledTimes(1)
   })
 })
