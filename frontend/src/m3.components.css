@@ -73,14 +73,31 @@
 .m3-btn-group-connected > .btn:only-child{border-radius:var(--m3-shape-full)}
 .m3-btn-group-connected > .btn + .btn{box-shadow:inset 1px 0 0 var(--m3-outline-variant)}
 
-/* The selectable form: a quiet chip at rest, the accent pill when chosen. Only the
-   corners differ between the two states, so the row cannot reflow as the selection
-   moves. A press answers on the chip's own fill; `.btn.plain:active` would replace the
-   resting tint with a transparent layer and make an unselected chip flash. */
-.m3-btn-group-select > .btn{position:relative;background:var(--surface-2);color:var(--label-2);border-radius:var(--m3-shape-s)}
-.m3-btn-group-select > .btn[aria-pressed="true"]{background:var(--acc);color:var(--on-acc);border-radius:var(--m3-shape-full)}
-.m3-btn-group-select > .btn[aria-pressed="true"]:active{background:color-mix(in srgb,var(--on-acc) var(--m3-state-press),var(--acc))}
+/* The selectable form: the one group that fills its line. Each chip grows from its own
+   label, so a short label stays narrower than a long one and the leftover width is
+   shared on top of every label rather than cut into equal columns. A quiet chip at rest,
+   the accent pill when chosen — but the chip itself keeps its small radius in both
+   states: the accent is a full-radius fill layer inside it (::after), and the label rides
+   above that layer. The shape is therefore constant and only the fill carries the state.
+   A press answers on the chip's own fill; `.btn.plain:active` would replace the resting
+   tint with a transparent layer and make an unselected chip flash. */
+.m3-btn-group-select{width:100%}
+.m3-btn-group-select > .btn{flex-grow:1;flex-basis:auto;position:relative;background:var(--surface-2);color:var(--label-2);border-radius:var(--m3-shape-s)}
+.m3-btn-group-select > .btn > span{position:relative;z-index:1}
+.m3-btn-group-select > .btn::after{content:'';position:absolute;inset:0;border-radius:var(--m3-shape-full);background:var(--acc);opacity:0;transform:scaleX(0)}
+/* The chosen chip lifts above its neighbours: its fill is wider than the chip while it
+   settles, so it has to paint over their boxes instead of under the next one. */
+.m3-btn-group-select > .btn[aria-pressed="true"]{z-index:1;color:var(--on-acc)}
+.m3-btn-group-select > .btn[aria-pressed="true"]::after{opacity:1;transform:scaleX(1)}
+.m3-btn-group-select > .btn[aria-pressed="true"]:active::after{background:color-mix(in srgb,var(--on-acc) var(--m3-state-press),var(--acc))}
 .m3-btn-group-select > .btn[aria-pressed="false"]:active{background:color-mix(in srgb,var(--label) var(--m3-state-press),var(--surface-2))}
+/* The one row that shares its line with another control: `.seg-row .btn` pins every button
+   in the row at flex:none so the one beside the group cannot stretch, which would leave the
+   chips bunched left, so this form takes the grow back. It also spends a tighter inline
+   padding on them, which is what lets five chips fit beside that button at 390; their
+   height and the thin gap stay, and the grown widths are identical either way once the
+   line fits. When they genuinely cannot fit they wrap inside the group, as before. */
+.seg-row .m3-btn-group-select > .btn{flex-grow:1;flex-basis:auto;padding-inline:8px}
 /* The chips sit a thin gap apart, so their invisible hit area only grows vertically:
    a wider one would cover a neighbour's box. */
 .m3-btn-group-select > .btn::before{content:'';position:absolute;inset:-8px 0}
@@ -544,13 +561,56 @@ h4.sec,.card h2{font-size:12px;font-weight:var(--m3-type-label-m-weight);letter-
 
 /* --- controls that move on their own --------------------------------------- */
 /* The segmented thumb travels further and settles; the switch knob overshoots
-   the way a physical toggle does. A selectable group's radius is the whole morph,
-   and the fill keeps its own transition so the accent does not snap while the
-   shape moves. */
+   the way a physical toggle does. A selectable group hands its accent over
+   instead of moving it: the fill that leaves recedes from the edge facing the
+   new segment and fades out over the short duration, and the fill that arrives
+   waits for it, appears about a fifth wider than its chip and springs back over
+   the medium one. The chip itself never changes shape. The ink travels with the
+   fill, not before or after it: the leaving label lightens on the same duration
+   and curve as its fill, and the arriving one only takes the on-accent colour
+   once the accent is actually painted.
+
+   Motion here is opt-in. index.css's reduced-motion rule is `*`, and `*` does not
+   reach a pseudo-element, so the fill's keyframes have to be absent rather than
+   overridden when the reader asked for less motion; under reduce the static rules
+   are the whole story — the chosen chip is painted at rest and a tap is instant. */
 .seg-sel { transition: transform var(--m3-dur-long) var(--m3-ease-emphasized-decelerate) }
-.m3-btn-group-select > .btn {
-  transition: border-radius var(--m3-dur-medium) var(--m3-ease-emphasized),
-              background var(--fast) var(--ease);
+/* The old fill keeps its far edge and recedes from the one facing the new segment. */
+.m3-btn-group-select > .btn[data-origin="left"]::after { transform-origin: left }
+.m3-btn-group-select > .btn[data-origin="right"]::after { transform-origin: right }
+@media (prefers-reduced-motion: no-preference) {
+  .m3-btn-group-select > .btn[data-leaving]::after {
+    animation: m3-fill-out var(--m3-dur-short) var(--m3-ease-standard) forwards;
+  }
+  .m3-btn-group-select > .btn[data-leaving] {
+    transition: color var(--m3-dur-short) var(--m3-ease-standard);
+  }
+  .m3-btn-group-select[data-animated] > .btn[aria-pressed="true"]::after {
+    animation: m3-fill-in var(--m3-dur-medium) var(--m3-ease-spring);
+    animation-delay: var(--m3-dur-short);
+    animation-fill-mode: backwards;
+  }
+  .m3-btn-group-select[data-animated] > .btn[aria-pressed="true"] {
+    animation: m3-ink var(--m3-dur-medium) var(--m3-ease-spring);
+    animation-delay: var(--m3-dur-short);
+    animation-fill-mode: backwards;
+  }
+}
+/* The incoming fill holds its chip's width while it waits, then lands wide and
+   settles; the ink steps to the on-accent colour as the fill appears. */
+@keyframes m3-fill-in {
+  0% { transform: scaleX(1.18); opacity: 0 }
+  1% { opacity: 1 }
+  100% { transform: scaleX(1); opacity: 1 }
+}
+@keyframes m3-fill-out {
+  from { transform: scaleX(1); opacity: 1 }
+  to { transform: scaleX(0); opacity: 0 }
+}
+@keyframes m3-ink {
+  0% { color: var(--label-2) }
+  1% { color: var(--on-acc) }
+  100% { color: var(--on-acc) }
 }
 .sw .knob {
   transition: transform var(--m3-dur-long) var(--m3-ease-spring),
