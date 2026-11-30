@@ -536,19 +536,46 @@ export function Button({ variant = 'plain', size, icon, trailingIcon, children, 
   )
 }
 
-// A small set of buttons on one line, in two forms. Selectable (`options`): the chosen
-// segment is a full accent pill, the rest are small-radius chips with a thin gap, and the
-// radius morphs when the selection moves. Action (`children`): the caller's buttons as they
-// are, detached chips by default; `connected` joins peer actions into the one flush pill
-// where the seam, not a gap, reads as "these act on the same object".
+// A small set of buttons on one line, in two forms. Selectable (`options`): the row fills
+// its line with each chip growing from its own label, the chosen segment is a full accent
+// pill painted inside a chip that keeps its small radius, and the rest are quiet chips
+// with a thin gap. Action (`children`): the caller's buttons as they are, detached chips
+// by default; `connected` joins peer actions into the one flush pill where the seam, not a
+// gap, reads as "these act on the same object".
+//
+// Only the selectable form animates, and only on a tap. The primitive remembers which
+// segment was pressed before the change so the stylesheet can fade that chip's fill out
+// from the edge facing the new one, and marks the group as having animated once so the
+// first paint and the no-op tap stay still. The pressed segment is always `value`; the
+// bookkeeping here never decides it.
+const LEAVE_MS = 150 // --m3-dur-short: how long the leaving fill takes to recede
+
 export function ButtonGroup({ label, className = '', children, value, onSelect, options, connected = false }) {
   const form = 'm3-btn-group' + (connected ? ' m3-btn-group-connected' : '') + (options ? ' m3-btn-group-select' : '')
+  const [animated, setAnimated] = useState(false)
+  const [leaving, setLeaving] = useState(null)
+  const timer = useRef(null)
+  useEffect(() => () => clearTimeout(timer.current), [])
+  const select = v => {
+    if (options && v !== value) {
+      const from = options.findIndex(o => o.value === value)
+      const to = options.findIndex(o => o.value === v)
+      clearTimeout(timer.current)
+      setAnimated(true)
+      setLeaving({ value, origin: to < from ? 'right' : 'left' })
+      timer.current = setTimeout(() => setLeaving(null), LEAVE_MS)
+    }
+    onSelect && onSelect(v)
+  }
   return (
-    <div className={(className ? className + ' ' : '') + form} role="group" aria-label={label}>
+    <div className={(className ? className + ' ' : '') + form} role="group" aria-label={label}
+      data-animated={animated ? '' : undefined}>
       {options
         ? options.map(o => (
           <Button key={o.value} size="xs" aria-pressed={o.value === value} aria-label={o.ariaLabel}
-            onClick={() => onSelect && onSelect(o.value)}>{o.label}</Button>
+            data-leaving={leaving && leaving.value === o.value ? '' : undefined}
+            data-origin={leaving && leaving.value === o.value ? leaving.origin : undefined}
+            onClick={() => select(o.value)}>{o.label}</Button>
         ))
         : children}
     </div>
