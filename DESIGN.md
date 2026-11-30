@@ -484,13 +484,15 @@ peer actions on the same object or line — Stats' Goal/Log — and its `connect
 those chips into one `--m3-shape-full` container with a hairline seam when they must read as a
 single object: Workout's Move up/Move down. The selectable form is a short exclusive filter set
 that fills the width of its line: every segment grows from its own label, so the leftover width is
-shared on top of each label instead of being cut into equal columns, and the `2px` gap stays. The
-chosen segment is a full-radius accent fill inside a chip that keeps its `--m3-shape-s` shape in
-both states, and the selection is handed over rather than moved — the old fill recedes from the
-edge facing the new segment and fades, then the new one arrives about a fifth wider than its chip
-and settles. Each segment carries `aria-pressed`; it allows four or five options, and Stats' three
-range filters are its first home. It replaces the loose `.row` of separate `.btn`s. It lands on
-Stats and Workout first. It must never be navigation and never destructive beside primary.
+shared on top of each label instead of being cut into equal columns, and the `2px` gap stays. A
+line the labels cannot share keeps that same label-proportional width, so one chip never absorbs
+the line it lands on. The chosen segment is a full-radius accent fill inside a chip that keeps its
+`--m3-shape-s` shape in both states, and the selection is handed over rather than moved — the old
+fill recedes from the edge facing the new segment and fades, then the new one arrives about a fifth
+wider than its chip and settles. Each segment carries `aria-pressed`; it allows four or five
+options, and Stats' three range filters are its first home. It replaces the loose `.row` of
+separate `.btn`s. It lands on Stats and Workout first. It must never be navigation and never
+destructive beside primary.
 
 **Expressive list item.** The loop screens' row: a 48px neutral leading glyph, a `title-m` title, one
 meta line and a trailing affordance, on the `--m3-shape-l` container. It replaces `.item` on Plan's

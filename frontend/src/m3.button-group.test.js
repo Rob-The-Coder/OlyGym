@@ -100,6 +100,11 @@ describe('the button group: a chip row that selects, a pill that acts', () => {
     expect(shared[0]).toMatch(/flex-basis:\s*auto/)
     expect(shared[0]).toMatch(/padding-inline:\s*8px/)
     expect(shared[0]).not.toMatch(/(?:^|;)\s*(?:height|min-height|gap)\s*:/)
+    // A chip alone on a wrapped line cannot swallow that line, and the chip's own label is
+    // the floor that stops the cap from cutting it — a cap of a third binds nothing while
+    // four or five chips share one line.
+    expect(shared[0]).toMatch(/max-width:\s*calc\(100% \/ 3\)/)
+    expect(shared[0]).toMatch(/min-width:\s*fit-content/)
     // The .seg-row rules themselves keep the button on the group's line.
     const segRow = bare(components)
     expect(segRow).toMatch(/\.seg-row \.m3-btn-group\{margin-bottom:0;flex:1 1 0;min-width:0\}/)

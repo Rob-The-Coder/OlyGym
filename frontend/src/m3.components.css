@@ -97,8 +97,12 @@
    chips bunched left, so this form takes the grow back. It also spends a tighter inline
    padding on them, which is what lets five chips fit beside that button at 390; their
    height and the thin gap stay, and the grown widths are identical either way once the
-   line fits. When they genuinely cannot fit they wrap inside the group, as before. */
-.seg-row .m3-btn-group-select > .btn{flex-grow:1;flex-basis:auto;padding-inline:8px}
+   line fits. When they genuinely cannot fit they wrap inside the group, as before — but a
+   chip left alone on a line must not soak up that line, which would turn one short label
+   into a bar across the card, so growth stops at a third of the row. The floor is what
+   keeps that cap from ever cutting a label (Italian's `Settimana` is wider than a third of
+   the row it shares): a chip is never narrower than its own label. */
+.seg-row .m3-btn-group-select > .btn{flex-grow:1;flex-basis:auto;padding-inline:8px;max-width:calc(100% / 3);min-width:fit-content}
 /* The chips sit a thin gap apart, so their invisible hit area only grows vertically:
    a wider one would cover a neighbour's box. */
 .m3-btn-group-select > .btn::before{content:'';position:absolute;inset:-8px 0}
