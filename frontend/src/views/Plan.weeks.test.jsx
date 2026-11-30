@@ -76,8 +76,8 @@ describe('Plan — the plan, read outward from today', () => {
     expect(hero().textContent).toContain('1 day · 2 exercises')
     // everything else is a single line with its dates, its size and what got done
     expect(block('w2').textContent).toContain('Next week')
-    expect(block('w2').querySelector('.ss').textContent).toContain('1 day')
-    expect(block('w2').querySelector('.ss').textContent).toContain('0 of 1 done')
+    expect(block('w2').querySelector('.m3-list-item-s').textContent).toContain('1 day')
+    expect(block('w2').querySelector('.m3-list-item-s').textContent).toContain('0 of 1 done')
   })
 
   it('orders the weeks around today rather than oldest first', () => {

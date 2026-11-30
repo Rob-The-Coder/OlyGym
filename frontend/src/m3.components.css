@@ -308,6 +308,39 @@
 .prs{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .pr-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
+/* The loop screens' row — the expressive list item, `ListItem` in components/ui.jsx. It sits
+   beside the lists because it is their density, but it is not `.item`: `.item` stays the calm
+   row of the sheets and the pickers, and this class cannot borrow from it because `index.css`
+   gives `.item` its press, its user-select and its base box and is not the place for a new row.
+   Only the loop screens draw it (Plan's weeks, History's sessions, Stats' Recent workouts). */
+.m3-list-item{
+  display:flex;align-items:center;gap:14px;width:100%;text-align:left;
+  min-height:68px;padding:12px 14px;background:var(--surface);
+  border-radius:var(--m3-shape-l);transition:background var(--fast);
+  -webkit-user-select:none;user-select:none;
+}
+/* The leading slot is neutral on purpose: the accent rail belongs to `.lrow-i`, and a list of
+   weeks or sessions is content, not a stack of primary actions. */
+.m3-list-item-lead{
+  flex:none;width:48px;height:48px;border-radius:var(--m3-shape-m);
+  display:flex;align-items:center;justify-content:center;font-size:22px;
+  background:var(--m3-surface-container-high);color:var(--m3-on-surface-variant);
+}
+/* The column gives up its width so a long title wraps inside it instead of pushing the trailing
+   affordance off the row. */
+.m3-list-item-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.m3-list-item-t{
+  font-size:16px;font-weight:var(--m3-type-title-m-weight);
+  letter-spacing:var(--m3-type-title-m-track);line-height:1.25;
+  overflow-wrap:anywhere;
+}
+/* One supporting line, and only one: a longer meta ellipsises rather than growing the row. */
+.m3-list-item-s{
+  color:var(--label-2);font-size:14px;line-height:1.3;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.m3-list-item:active{background:color-mix(in srgb,var(--label) var(--m3-state-press),transparent)}
+
 /* M3 search bar: pill on the tonal surface, leading icon centred in it. */
 .search .input{
   background:var(--m3-surface-container-high);
@@ -552,7 +585,7 @@ h4.sec,.card h2{font-size:12px;font-weight:var(--m3-type-label-m-weight);letter-
    composites over whatever background the control already has: that is the one way
    to light up a list row without replacing the surface underneath it. */
 @media (hover:hover) and (pointer:fine){
-  .btn:hover,.iconbtn:hover,.chip:hover,.lrow.tap:hover,.item:hover,.tile.tappable:hover,.toast-act:hover{
+  .btn:hover,.iconbtn:hover,.chip:hover,.lrow.tap:hover,.item:hover,.m3-list-item:hover,.tile.tappable:hover,.toast-act:hover{
     background-image:linear-gradient(color-mix(in srgb,var(--label) var(--m3-state-hover),transparent),
                                      color-mix(in srgb,var(--label) var(--m3-state-hover),transparent));
   }
@@ -562,7 +595,7 @@ h4.sec,.card h2{font-size:12px;font-weight:var(--m3-type-label-m-weight);letter-
   }
 }
 .btn:focus-visible,.iconbtn:focus-visible,.chip:focus-visible,.chk:focus-visible,
-.lrow.tap:focus-visible,.item:focus-visible,.note-edit:focus-visible,.toast-act:focus-visible{
+.lrow.tap:focus-visible,.item:focus-visible,.m3-list-item:focus-visible,.note-edit:focus-visible,.toast-act:focus-visible{
   background-image:linear-gradient(color-mix(in srgb,var(--label) var(--m3-state-focus),transparent),
                                    color-mix(in srgb,var(--label) var(--m3-state-focus),transparent));
 }
