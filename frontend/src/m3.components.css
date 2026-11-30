@@ -81,9 +81,12 @@
    states: the accent is a full-radius fill layer inside it (::after), and the label rides
    above that layer. The shape is therefore constant and only the fill carries the state.
    A press answers on the chip's own fill; `.btn.plain:active` would replace the resting
-   tint with a transparent layer and make an unselected chip flash. */
+   tint with a transparent layer and make an unselected chip flash.
+   The chip stands as tall as a small button (36px), so a row that shares its line with one
+   keeps a single line height; the label keeps `.btn.xs`'s 12px and its inline padding, and
+   the height is a floor, so a longer label can still grow the chip instead of clipping. */
 .m3-btn-group-select{width:100%}
-.m3-btn-group-select > .btn{flex-grow:1;flex-basis:auto;position:relative;background:var(--surface-2);color:var(--label-2);border-radius:var(--m3-shape-s)}
+.m3-btn-group-select > .btn{flex-grow:1;flex-basis:auto;position:relative;background:var(--surface-2);color:var(--label-2);border-radius:var(--m3-shape-s);min-height:36px}
 .m3-btn-group-select > .btn > span{position:relative;z-index:1}
 .m3-btn-group-select > .btn::after{content:'';position:absolute;inset:0;border-radius:var(--m3-shape-full);background:var(--acc);opacity:0;transform:scaleX(0)}
 /* The chosen chip lifts above its neighbours: its fill is wider than the chip while it
@@ -567,20 +570,22 @@ h4.sec,.card h2{font-size:12px;font-weight:var(--m3-type-label-m-weight);letter-
 /* --- controls that move on their own --------------------------------------- */
 /* The segmented thumb travels further and settles; the switch knob overshoots
    the way a physical toggle does. A selectable group hands its accent over
-   instead of moving it: the fill that leaves recedes from the edge facing the
-   new segment and fades out over the short duration, and the fill that arrives
-   waits for it, appears about a fifth wider than its chip and springs back over
-   the medium one. The chip itself never changes shape. The ink travels with the
-   fill, not before or after it: the leaving label lightens on the same duration
-   and curve as its fill, and the arriving one only takes the on-accent colour
-   once the accent is actually painted.
+   instead of moving it: the fill that leaves keeps its far edge and narrows by
+   about a tenth from the one facing the new segment while it fades, and the
+   fill that arrives is painted in the frame that fade ends, appears about a
+   fifth wider than its chip and springs back over the same short duration. The
+   chip itself never changes shape. The ink travels with the fill, not before or
+   after it: the leaving label lightens on the same duration and curve as its
+   fill, and the arriving one only takes the on-accent colour once the accent is
+   actually painted.
 
    Motion here is opt-in. index.css's reduced-motion rule is `*`, and `*` does not
    reach a pseudo-element, so the fill's keyframes have to be absent rather than
    overridden when the reader asked for less motion; under reduce the static rules
    are the whole story — the chosen chip is painted at rest and a tap is instant. */
 .seg-sel { transition: transform var(--m3-dur-long) var(--m3-ease-emphasized-decelerate) }
-/* The old fill keeps its far edge and recedes from the one facing the new segment. */
+/* The old fill keeps its far edge, so only the near edge — the one facing the new
+   segment — pulls in as it fades. */
 .m3-btn-group-select > .btn[data-origin="left"]::after { transform-origin: left }
 .m3-btn-group-select > .btn[data-origin="right"]::after { transform-origin: right }
 @media (prefers-reduced-motion: no-preference) {
@@ -591,18 +596,18 @@ h4.sec,.card h2{font-size:12px;font-weight:var(--m3-type-label-m-weight);letter-
     transition: color var(--m3-dur-short) var(--m3-ease-standard);
   }
   .m3-btn-group-select[data-animated] > .btn[aria-pressed="true"]::after {
-    animation: m3-fill-in var(--m3-dur-medium) var(--m3-ease-spring);
+    animation: m3-fill-in var(--m3-dur-short) var(--m3-ease-spring);
     animation-delay: var(--m3-dur-short);
     animation-fill-mode: backwards;
   }
   .m3-btn-group-select[data-animated] > .btn[aria-pressed="true"] {
-    animation: m3-ink var(--m3-dur-medium) var(--m3-ease-spring);
+    animation: m3-ink var(--m3-dur-short) var(--m3-ease-spring);
     animation-delay: var(--m3-dur-short);
     animation-fill-mode: backwards;
   }
 }
-/* The incoming fill holds its chip's width while it waits, then lands wide and
-   settles; the ink steps to the on-accent colour as the fill appears. */
+/* The incoming fill lands wide and settles in the frame the outgoing one finishes
+   fading; the ink steps to the on-accent colour as the fill appears. */
 @keyframes m3-fill-in {
   0% { transform: scaleX(1.18); opacity: 0 }
   1% { opacity: 1 }
@@ -610,7 +615,7 @@ h4.sec,.card h2{font-size:12px;font-weight:var(--m3-type-label-m-weight);letter-
 }
 @keyframes m3-fill-out {
   from { transform: scaleX(1); opacity: 1 }
-  to { transform: scaleX(0); opacity: 0 }
+  to { transform: scaleX(0.92); opacity: 0 }
 }
 @keyframes m3-ink {
   0% { color: var(--label-2) }

@@ -461,9 +461,10 @@ and the Workout's progress fill travelling to its new value on `--m3-dur-long` +
 **Fade or state layer only.** The view change (`#app.vfade` stays a fade), toasts, content swaps and
 list filtering, theme changes, chart redraws, the rest countdown (1s linear), the update download's
 small increments (`--m3-dur-medium` + `--m3-ease-standard`) and a selectable group's accent hand-off:
-the fill that leaves recedes from the edge facing the new segment and fades over `--m3-dur-short`,
-then the fill that arrives — held back for that same duration — appears about a fifth wider than its
-chip and springs back to it on `--m3-dur-medium` + `--m3-ease-spring`. Nothing travels between the two
+the fill that leaves keeps almost all of its width — it narrows by about a tenth from the edge facing
+the new segment and fades in place over `--m3-dur-short`, and the fill that arrives is painted in the
+frame that fade ends, about a fifth wider than its chip, and springs back to it on `--m3-dur-short` +
+`--m3-ease-spring`, so a tap settles in three hundred milliseconds. Nothing travels between the two
 segments; the label ink changes as its fill does.
 
 **Invariants.** No new duration and no new curve — the four curves and three durations in
@@ -487,9 +488,11 @@ that fills the width of its line: every segment grows from its own label, so the
 shared on top of each label instead of being cut into equal columns, and the `2px` gap stays. A
 line the labels cannot share keeps that same label-proportional width, so one chip never absorbs
 the line it lands on. The chosen segment is a full-radius accent fill inside a chip that keeps its
-`--m3-shape-s` shape in both states, and the selection is handed over rather than moved — the old
-fill recedes from the edge facing the new segment and fades, then the new one arrives about a fifth
-wider than its chip and settles. Each segment carries `aria-pressed`; it allows four or five
+`--m3-shape-s` shape in both states, and the selection is handed over rather than moved: the old fill
+narrows by about a tenth and fades in place, then the new one is painted in the frame that fade ends,
+about a fifth wider than its chip, and settles. Each chip stands 36px tall — `.btn.sm`'s height — so a
+group sharing its line with a small button keeps one line height, while the label keeps the 12px and
+the inline padding of `.btn.xs`. Each segment carries `aria-pressed`; it allows four or five
 options, and Stats' three range filters are its first home. It replaces the loose `.row` of
 separate `.btn`s. It lands on Stats and Workout first. It must never be navigation and never
 destructive beside primary.

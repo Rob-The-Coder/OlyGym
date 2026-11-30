@@ -4,10 +4,12 @@
 // from their own labels, and hands a full-radius accent fill over from chip to chip while the
 // chip's own shape never changes. The failures worth a test are a selectable row that still
 // hugs its children, a chip whose border-radius moves, a fill painted on the chip's background
-// instead of its own layer, a fill that falls back to the chip after the keyframes end, an
-// arrival that can overlap the departure, a Motion-section rule that out-specifies the
-// reduced-motion blanket, and a new token or duration beyond the existing scale. Like
-// m3.progress.test.js, the stylesheet is the artefact under test.
+// instead of its own layer, a fill that falls back to the chip after the keyframes end, a chip
+// that does not stand as tall as the small button beside it, a hand-off whose old fill collapses
+// to a sliver or whose arrival leaves the row blank for a beat, an arrival that can overlap the
+// departure, a Motion-section rule that out-specifies the reduced-motion blanket, and a new
+// token or duration beyond the existing scale. Like m3.progress.test.js, the stylesheet is the
+// artefact under test.
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -53,6 +55,15 @@ const keyframe = name => {
   }
   return components.slice(open + 1, at)
 }
+// A motion rule's timing by token name: the animation's own duration and curve, and the
+// delay it is held back by. Reading names rather than numbers is the point — the scale in
+// m3.tokens.css stays the only place a duration is written.
+const timing = body => {
+  const anim = body.match(/animation:\s*([a-z0-9-]+)\s+var\((--[a-z0-9-]+)\)\s+var\((--[a-z0-9-]+)\)/)
+  const delay = body.match(/animation-delay:\s*var\((--[a-z0-9-]+)\)/)
+  return anim && { name: anim[1], dur: anim[2], ease: anim[3], delay: delay && delay[1] }
+}
+const durationOf = token => Number(tokens.match(new RegExp(token + ':\\s*(\\d+)ms'))[1])
 const GROUP_BLOCK = groupRules.map(([s, body]) => s + '{' + body + '}').join(';')
   + ';' + unique(components, '.seg-row ' + SELECT + ' > .btn').map(b => '.seg-row ' + SELECT + ' > .btn{' + b + '}').join(';')
   + ';@keyframes m3-fill-in{' + keyframe('m3-fill-in') + '}'
@@ -109,6 +120,23 @@ describe('the button group: a chip row that selects, a pill that acts', () => {
     const segRow = bare(components)
     expect(segRow).toMatch(/\.seg-row \.m3-btn-group\{margin-bottom:0;flex:1 1 0;min-width:0\}/)
     expect(segRow).toMatch(/\.seg-row \.btn\{flex:none\}/)
+  })
+
+  it('stands every selectable chip 36px tall, the height of .btn.sm', () => {
+    // The Muscle-balance row shares its line with a small action button, so the chips take
+    // that button's height and the row has one line height. The label keeps the 12px of
+    // `.btn.xs`: the box grows, the type does not. A floor, not a fixed height, so a longer
+    // label can still grow the chip instead of clipping.
+    expect(chip).toHaveLength(1)
+    expect(chip[0]).toMatch(/min-height:\s*36px/)
+    expect(chip[0]).not.toMatch(/(?:^|;)\s*height\s*:/)
+    const small = unique(components, '.btn.sm')
+    expect(small).toHaveLength(1)
+    expect(small[0]).toMatch(/min-height:\s*36px/)
+    // The shared row takes the grow and the tighter padding, never the height.
+    const shared = unique(components, '.seg-row ' + SELECT + ' > .btn')
+    expect(shared).toHaveLength(1)
+    expect(shared[0]).not.toMatch(/(?:^|;)\s*(?:height|min-height|gap)\s*:/)
   })
 
   it('keeps every square edge, seam and shadow inside the connected form', () => {
@@ -204,7 +232,13 @@ describe('the button group: a chip row that selects, a pill that acts', () => {
     expect(out[0]).toMatch(/animation:\s*m3-fill-out var\(--m3-dur-short\) var\(--m3-ease-standard\) forwards/)
     const outFrames = keyframe('m3-fill-out')
     expect(outFrames).toMatch(/from\s*\{[^}]*transform:\s*scaleX\(1\)[^}]*opacity:\s*1/)
-    expect(outFrames).toMatch(/to\s*\{[^}]*transform:\s*scaleX\(0\)[^}]*opacity:\s*0/)
+    // The fill keeps almost all of its width the whole way and fades in place: it must not
+    // collapse to a sliver, and it must still shrink enough to read as a hand-off.
+    const outEnd = outFrames.match(/to\s*\{([^}]*)\}/)[1]
+    const shrink = Number(outEnd.match(/transform:\s*scaleX\(([\d.]+)\)/)[1])
+    expect(shrink).toBeGreaterThanOrEqual(0.9)
+    expect(shrink).toBeLessThanOrEqual(0.95)
+    expect(outEnd).toMatch(/opacity:\s*0\s*$/)
     const originOf = side => unique(components, CHIP + `[data-origin="${side}"]::after`)
     expect(originOf('left')).toHaveLength(1)
     expect(originOf('left')[0]).toMatch(/transform-origin:\s*left/)
@@ -216,22 +250,39 @@ describe('the button group: a chip row that selects, a pill that acts', () => {
       .toMatch(/transition:\s*color var\(--m3-dur-short\) var\(--m3-ease-standard\)/)
 
     // The arrival: keyframes that start wider than the chip and end at its width, kept back
-    // until the departure is over.
+    // until the departure is over, then running the short duration too — the old medium one
+    // left the row blank for a beat and made the hand-off ~400ms.
     const incoming = PRESSED + '::after'
     const inRule = unique(components, SELECT + '[data-animated] > .btn[aria-pressed="true"]::after')
     expect(inRule).toHaveLength(1)
-    expect(inRule[0]).toMatch(/animation:\s*m3-fill-in var\(--m3-dur-medium\) var\(--m3-ease-spring\)/)
-    expect(unique(components, SELECT + '[data-animated] > .btn[aria-pressed="true"]::after')
-      .join(';')).toMatch(/animation-delay:\s*var\(--m3-dur-short\)/)
-    expect(unique(components, SELECT + '[data-animated] > .btn[aria-pressed="true"]::after')
-      .join(';')).toMatch(/animation-fill-mode:\s*backwards/)
+    const inTiming = timing(inRule[0])
+    expect(inTiming).toEqual({
+      name: 'm3-fill-in', dur: '--m3-dur-short', ease: '--m3-ease-spring', delay: '--m3-dur-short',
+    })
+    expect(inRule[0]).toMatch(/animation-fill-mode:\s*backwards/)
     const inFrames = keyframe('m3-fill-in')
     expect(inFrames).toMatch(/0%\s*\{[^}]*transform:\s*scaleX\(1\.18\)[^}]*opacity:\s*0/)
     expect(inFrames).toMatch(/100%\s*\{[^}]*transform:\s*scaleX\(1\)[^}]*opacity:\s*1/)
-    // The ink steps to the on-accent colour only as the fill appears.
+    // The ink steps to the on-accent colour with the fill, never before it: same duration,
+    // same curve, same delay as the fill it rides.
+    const inkRule = unique(components, SELECT + '[data-animated] > .btn[aria-pressed="true"]')
+    expect(inkRule).toHaveLength(1)
+    const inkTiming = timing(inkRule[0])
+    expect(inkTiming).toEqual({
+      name: 'm3-ink', dur: '--m3-dur-short', ease: '--m3-ease-spring', delay: '--m3-dur-short',
+    })
+    expect(inkTiming.dur).toBe(inTiming.dur)
+    expect(inkTiming.delay).toBe(inTiming.delay)
     const ink = keyframe('m3-ink')
     expect(ink).toMatch(/0%\s*\{\s*color:\s*var\(--label-2\)\s*\}/)
     expect(ink).toMatch(/1%\s*\{\s*color:\s*var\(--on-acc\)\s*\}/)
+
+    // Tap to settled: the departure runs the short duration, the arrival is held back for
+    // that same duration (so it paints in the frame the fade ends, with no empty beat) and
+    // then runs its own — short + short = 300ms, under a third of a second.
+    const departure = durationOf(inTiming.delay)
+    expect(departure).toBe(durationOf(timing(out[0]).dur))
+    expect(departure + durationOf(inTiming.dur)).toBeLessThanOrEqual(333)
 
     // Both sit with the controls that move on their own, after the segmented thumb.
     const raw = components
