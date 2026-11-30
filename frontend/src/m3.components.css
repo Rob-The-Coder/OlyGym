@@ -58,10 +58,11 @@
 /* --- button groups: a chip row that selects, or a connected pill that acts -- */
 /* Two forms share the primitive. The default is a row of detached chips with a thin
    gap: each child keeps its own fill, icons and states and takes the small radius. A
-   selectable group paints the chosen segment as one full accent pill and morphs its
-   radius as the selection moves. Peer actions that must read as one object opt into the
-   connected pill: the outer corners keep the full shape, the shared edges square off,
-   and one hairline in --m3-outline-variant marks each seam. */
+   selectable row fills its line with chips that grow from their own labels; the chip keeps
+   that small radius in both states and the accent is a full-radius fill inside it, handed
+   over from chip to chip. Peer actions that must read as one object opt into the connected
+   pill: the outer corners keep the full shape, the shared edges square off, and one
+   hairline in --m3-outline-variant marks each seam. */
 .m3-btn-group{display:flex;flex-wrap:wrap;width:fit-content;max-width:100%;gap:2px}
 .m3-btn-group > .btn{width:auto;border-radius:var(--m3-shape-s)}
 
