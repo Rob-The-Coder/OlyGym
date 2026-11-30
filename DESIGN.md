@@ -411,12 +411,12 @@ Six roles, from `m3.tokens.css`; each control takes one of them:
 `.coach-cta` (`:361`) follow to the same role. The wide tab bar's indicator follows at the container
 radius minus the 5px gap (so 11px beside 16). No seventh radius and no new shape token is added.
 
-**Where a control may change shape.** Only three: the Start FAB's press, whose disc rounds to
-`--m3-shape-xl` (the rule that ships today), the exercise poster's expand, which grows to full
-width on `--m3-shape-l` (also shipping), and a selectable button group's segment, whose radius
-morphs between the `--m3-shape-s` chip and the `--m3-shape-full` pill as the selection moves.
-Every other control keeps one shape and answers a press with a state layer, never a morph — the
-shape does not move because a finger landed on it.
+**Where a control may change shape.** Only two: the Start FAB's press, whose disc rounds to
+`--m3-shape-xl` (the rule that ships today), and the exercise poster's expand, which grows to full
+width on `--m3-shape-l` (also shipping). Every other control keeps one shape and answers a press
+with a state layer, never a morph — the shape does not move because a finger landed on it. A
+selectable segment is no exception: the chip is `--m3-shape-s` in both states and the accent fill
+inside it, not its corner, is what changes.
 
 ### 15.4 Type
 
@@ -455,13 +455,16 @@ and takes the stat tile's `title-l` role.
 **Spatial — travel or morph.** The sheet rising and the dialog popping (both `--m3-dur-long` +
 `--m3-ease-emphasized-decelerate`), the week editor's day reveal, the segmented thumb travelling, the
 tab bar's indicator growing, the Start FAB compressing and rounding, the exercise poster expanding,
-a selectable group's segment morphing its radius from chip to pill as the selection moves, and the
-Workout's progress fill travelling to its new value on `--m3-dur-long` +
+and the Workout's progress fill travelling to its new value on `--m3-dur-long` +
 `--m3-ease-emphasized-decelerate`.
 
 **Fade or state layer only.** The view change (`#app.vfade` stays a fade), toasts, content swaps and
-list filtering, theme changes, chart redraws, the rest countdown (1s linear) and the update download's
-small increments (`--m3-dur-medium` + `--m3-ease-standard`).
+list filtering, theme changes, chart redraws, the rest countdown (1s linear), the update download's
+small increments (`--m3-dur-medium` + `--m3-ease-standard`) and a selectable group's accent hand-off:
+the fill that leaves recedes from the edge facing the new segment and fades over `--m3-dur-short`,
+then the fill that arrives — held back for that same duration — appears about a fifth wider than its
+chip and springs back to it on `--m3-dur-medium` + `--m3-ease-spring`. Nothing travels between the two
+segments; the label ink changes as its fill does.
 
 **Invariants.** No new duration and no new curve — the four curves and three durations in
 `m3.tokens.css` are the whole scale. The spring is for press and reveal only. The only looping
@@ -479,9 +482,14 @@ primitive to claim it.
 **Button group.** One primitive with two forms. The action form is a row of detached chips for
 peer actions on the same object or line — Stats' Goal/Log — and its `connected` variant joins
 those chips into one `--m3-shape-full` container with a hairline seam when they must read as a
-single object: Workout's Move up/Move down. The selectable form is a short exclusive filter set —
-the chosen segment a full accent pill, the rest `--m3-shape-s` chips with a `2px` gap, the radius
-morphing as the selection moves — and each segment carries `aria-pressed`; it allows four or five
+single object: Workout's Move up/Move down. The selectable form is a short exclusive filter set
+that fills the width of its line: every segment grows from its own label, so the leftover width is
+shared on top of each label instead of being cut into equal columns, and the `2px` gap stays. A
+line the labels cannot share keeps that same label-proportional width, so one chip never absorbs
+the line it lands on. The chosen segment is a full-radius accent fill inside a chip that keeps its
+`--m3-shape-s` shape in both states, and the selection is handed over rather than moved — the old
+fill recedes from the edge facing the new segment and fades, then the new one arrives about a fifth
+wider than its chip and settles. Each segment carries `aria-pressed`; it allows four or five
 options, and Stats' three range filters are its first home. It replaces the loose `.row` of
 separate `.btn`s. It lands on Stats and Workout first. It must never be navigation and never
 destructive beside primary.

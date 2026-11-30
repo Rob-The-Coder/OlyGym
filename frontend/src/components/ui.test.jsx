@@ -336,4 +336,90 @@ describe('ButtonGroup', () => {
     expect(plain.classList.contains('m3-btn-group-select')).toBe(false)
     expect(plain.querySelectorAll('button[aria-pressed]')).toHaveLength(0)
   })
+  // The selectable form animates on a tap only, and the states the stylesheet needs are the
+  // primitive's: which segment was pressed before this change, which edge its fill keeps, and
+  // whether the group has animated at all. The pressed segment stays the `value` prop.
+  const RANGE = [{ value: 30, label: '1M' }, { value: 90, label: '3M' }, { value: 0, label: 'All' }]
+  function Range({ start = 90, onSelect }) {
+    const [v, setV] = useState(start)
+    return (
+      <ButtonGroup label="Range" value={v} options={RANGE}
+        onSelect={next => { setV(next); onSelect && onSelect(next) }} />
+    )
+  }
+
+  it('marks the segment that just left and the edge it keeps, then clears it', () => {
+    const onSelect = vi.fn()
+    act(() => root.render(<Range onSelect={onSelect} />))
+    const group = () => host.querySelector('.m3-btn-group')
+    const buttons = () => [...group().querySelectorAll('button')]
+
+    // First paint: nothing has moved, so nothing is marked and nothing animates.
+    expect(group().hasAttribute('data-animated')).toBe(false)
+    expect(group().querySelector('[data-leaving]')).toBeNull()
+
+    // Tapping to the right leaves the old fill's left edge where it was.
+    act(() => buttons()[2].click())
+    expect(onSelect).toHaveBeenLastCalledWith(0)
+    expect(group().hasAttribute('data-animated')).toBe(true)
+    expect(buttons().map(b => b.getAttribute('aria-pressed'))).toEqual(['false', 'false', 'true'])
+    expect(buttons()[1].hasAttribute('data-leaving')).toBe(true)
+    expect(buttons()[1].getAttribute('data-origin')).toBe('left')
+    expect(buttons()[2].hasAttribute('data-leaving')).toBe(false)
+
+    // The marker belongs to the animation, not the selection: the short duration clears it.
+    act(() => vi.advanceTimersByTime(200))
+    expect(group().querySelector('[data-leaving]')).toBeNull()
+
+    // Tapping to the left anchors the other edge.
+    act(() => buttons()[0].click())
+    expect(buttons()[0].getAttribute('aria-pressed')).toBe('true')
+    expect(buttons()[2].hasAttribute('data-leaving')).toBe(true)
+    expect(buttons()[2].getAttribute('data-origin')).toBe('right')
+    act(() => vi.advanceTimersByTime(200))
+    expect(group().querySelector('[data-leaving]')).toBeNull()
+  })
+
+  it('keeps the previous marker cancelled when taps come faster than the fade', () => {
+    act(() => root.render(<Range />))
+    const group = () => host.querySelector('.m3-btn-group')
+    const buttons = () => [...group().querySelectorAll('button')]
+
+    act(() => buttons()[2].click())
+    expect(buttons()[1].hasAttribute('data-leaving')).toBe(true)
+    act(() => buttons()[0].click())
+    // Only the segment pressed before the latest change is marked.
+    expect(group().querySelectorAll('[data-leaving]')).toHaveLength(1)
+    expect(buttons()[2].hasAttribute('data-leaving')).toBe(true)
+    expect(buttons()[1].hasAttribute('data-leaving')).toBe(false)
+    expect(buttons()[0].getAttribute('aria-pressed')).toBe('true')
+    // ... and it still clears once, on the same timer.
+    act(() => vi.advanceTimersByTime(200))
+    expect(group().querySelector('[data-leaving]')).toBeNull()
+    expect(group().querySelectorAll('[aria-pressed="true"]')).toHaveLength(1)
+  })
+
+  it('leaves the markup alone when the pressed segment is tapped again', () => {
+    const onSelect = vi.fn()
+    act(() => root.render(<Range onSelect={onSelect} />))
+    const group = () => host.querySelector('.m3-btn-group')
+    // Move the selection once, so `data-animated` is already on the group.
+    act(() => group().querySelectorAll('button')[2].click())
+    act(() => vi.advanceTimersByTime(200))
+    const before = group().outerHTML
+
+    // The already-selected segment still reports its value, and nothing else changes.
+    act(() => group().querySelector('[aria-pressed="true"]').click())
+    expect(onSelect).toHaveBeenLastCalledWith(0)
+    expect(group().outerHTML).toBe(before)
+    expect(group().querySelector('[data-leaving]')).toBeNull()
+  })
+
+  it('clears a pending leaving timer on unmount without throwing', () => {
+    act(() => root.render(<Range />))
+    act(() => host.querySelectorAll('.m3-btn-group button')[2].click())
+    expect(host.querySelector('[data-leaving]')).not.toBeNull()
+    act(() => root.unmount())
+    expect(() => vi.advanceTimersByTime(500)).not.toThrow()
+  })
 })
