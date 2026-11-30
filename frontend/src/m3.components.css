@@ -81,9 +81,12 @@
    states: the accent is a full-radius fill layer inside it (::after), and the label rides
    above that layer. The shape is therefore constant and only the fill carries the state.
    A press answers on the chip's own fill; `.btn.plain:active` would replace the resting
-   tint with a transparent layer and make an unselected chip flash. */
+   tint with a transparent layer and make an unselected chip flash.
+   The chip stands as tall as a small button (36px), so a row that shares its line with one
+   keeps a single line height; the label keeps `.btn.xs`'s 12px and its inline padding, and
+   the height is a floor, so a longer label can still grow the chip instead of clipping. */
 .m3-btn-group-select{width:100%}
-.m3-btn-group-select > .btn{flex-grow:1;flex-basis:auto;position:relative;background:var(--surface-2);color:var(--label-2);border-radius:var(--m3-shape-s)}
+.m3-btn-group-select > .btn{flex-grow:1;flex-basis:auto;position:relative;background:var(--surface-2);color:var(--label-2);border-radius:var(--m3-shape-s);min-height:36px}
 .m3-btn-group-select > .btn > span{position:relative;z-index:1}
 .m3-btn-group-select > .btn::after{content:'';position:absolute;inset:0;border-radius:var(--m3-shape-full);background:var(--acc);opacity:0;transform:scaleX(0)}
 /* The chosen chip lifts above its neighbours: its fill is wider than the chip while it
