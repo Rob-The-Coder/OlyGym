@@ -7,9 +7,9 @@
 // instead of its own layer, a fill that falls back to the chip after the keyframes end, a chip
 // that does not stand as tall as the small button beside it, a hand-off whose old fill collapses
 // to a sliver or whose arrival leaves the row blank for a beat, an arrival that can overlap the
-// departure, a Motion-section rule that out-specifies the
-// reduced-motion blanket, and a new token or duration beyond the existing scale. Like
-// m3.progress.test.js, the stylesheet is the artefact under test.
+// departure, a Motion-section rule that out-specifies the reduced-motion blanket, and a new
+// token or duration beyond the existing scale. Like m3.progress.test.js, the stylesheet is the
+// artefact under test.
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
