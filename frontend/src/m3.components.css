@@ -536,6 +536,9 @@ h4.sec,.card h2{font-size:12px;font-weight:var(--m3-type-label-m-weight);letter-
    they stay as they are.
    ============================================================================ */
 .tiles{gap:12px}
+/* The effort card's two summary figures. They keep their place in the card's row and take the
+   tiles' `title-l` figure role, so the screen reads one figure size and the card keeps its pair. */
+.stat-v{font-size:22px;font-weight:var(--m3-type-title-l-weight-emphasized);letter-spacing:var(--m3-type-title-l-track);line-height:1.1}
 
 /* The three competition numbers (views/Competitions.jsx, the meet sheet and its detail) are
    Home's three-up idea with longer labels, so they keep the three-up and ellipsise the label
@@ -1249,7 +1252,6 @@ h4.sec,.card h2{font-size:12px;font-weight:var(--m3-type-label-m-weight);letter-
 .dtick{width:22px;height:22px;flex:none;border-radius:var(--m3-shape-full);display:grid;place-items:center;
   background:var(--m3-primary);color:var(--m3-on-primary);font-size:13px}
 .dtick .icn{--icon-stroke:2.6}
-.hero-cta{width:100%;margin-top:12px}
 
 /* The weekday segmented: same control, less of the card. Seven full-size targets for one value
    is what made a day row two lines tall on a narrow phone. */

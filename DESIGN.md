@@ -597,7 +597,9 @@ and an artist view this app does not have; the only blur in OlyGym is the scrim.
    `primary-container` surface anywhere), the button group for Move up/Move down, and no new motion.
 4. **Stats** — one display figure, the stat tiles, and the `Weight 30d` tile on a role instead of an
    inline size. Its Recent workouts rows are the same expressive list item as History's, because
-   `WorkoutRow` is shared by both.
+   `WorkoutRow` is shared by both. The best total is that display figure, and a store with no
+   competitions logged has none on this screen; the effort card's two summary figures sit on the
+   tiles' `title-l` role and never become tiles.
 5. **History** — month headings at `headline-s` 24/500 and session rows as expressive list items.
 6. **Library** — the expressive list item and the stat tile.
 7. **Muscles** — only the type and legend roles; no new component, surface or motion.
@@ -627,7 +629,7 @@ are the ones the worktree actually has.
 | Surface | Today | Shortfall against this direction | Evidence |
 |---|---|---|---|
 | Home | `.hero` on `--m3-primary-container` and `--m3-shape-xl`; `.hero-t` 24/600; `.big` 34px with `--m3-type-display-l-*`; `.tile` at `border-radius:20px` (`m3.components.css:87`, `:341`, `:463`, `:897`). | The title becomes `headline-s` 24/500, the body weight the one `display-s` figure, and the three tiles stat tiles on 16px. | `shot-home-390-dark.png`, `shot-home-360-dark.png`, `shot-home-wide-dark.png`, `shot-home-390-light.png` |
-| Plan | The same hero; week rows as `.item` in a `.list`, already on `--r-card` 16 (`index.css:416`); the `.coach-cta` rule at 20px (`:361`) is defined but no screen renders it. | Hero title to `headline-s` and week rows to expressive list items; the rows are already 16, so the retired `.coach-cta` rule is the only 20px left here. | `shot-plan-390-dark.png` |
+| Plan | The shipped hero: `.hero-hd` carries the week range as its header row and `.hero-acts` holds the one "Edit this week" action (`m3.components.css:1087`, `:1102`), with `.hero-cta` retired; week rows as `.item` in a `.list`, already on `--r-card` 16 (`index.css:416`); the `.coach-cta` rule at 20px (`:361`) is defined but no screen renders it. | None — no hero work is left on Plan; the retired `.coach-cta` rule is the only 20px left here. | `shot-plan-390-dark.png` |
 | Workout | A 6px `.wprog` wave, set rows with accent done markers, no display figure for the current load. | The current unit's load becomes the screen's one `display-s` figure in a `--m3-surface-container-high` card; no primary-container surface and no new motion. | `shot-workout-390-dark.png` |
 | Stats | `.tile` at 20px with `.tile .v` 30px on `--m3-type-display-m-*` (`:463`, `:465`); `Weight 30d` inline `fontSize: 22` (`Stats.jsx:348`); no single lead figure. | Tiles to stat tiles, one lead figure to `display-s`, and the inline 22 replaced by a role. | `shot-stats-390-dark.png` |
 | History | `.mlabel` months at 12px uppercase (`:961`); `.item` session rows; `.hist-tiles .tile .v` at 17px (`:958`). | Months to `headline-s` 24/500, sessions to expressive list items, summary tiles to stat tiles. | `shot-history-390-dark.png` |
