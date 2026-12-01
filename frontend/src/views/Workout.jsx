@@ -19,7 +19,7 @@ import TopAppBar from '../components/TopAppBar.jsx'
 import { Button, ButtonGroup, Check, NumberField, Progress } from '../components/ui.jsx'
 import { nextPrescription, applyPrescription, defaultIncrement, weightIncrement, stepWeight } from '../lib/progression.js'
 import { progressionGuidance } from '../lib/progression-copy.js'
-import { isWarmupRow } from '../lib/workout-model.js'
+import { isWarmupRow, weightInFront } from '../lib/workout-model.js'
 import { canMoveActiveWorkoutUnit, moveActiveWorkoutUnit } from '../lib/active-workout-order.js'
 import { MUSCLE_NAME } from '../lib/muscles.js'
 
@@ -87,7 +87,21 @@ function sharedScheme(entries) {
   return { sets: head.sets || 1, weight: head.weight || 0, ...(ladder ? { setWeights: ladder } : {}) }
 }
 
-function ExerciseBlock({ entryIdx, step, compact, dense, headOnly, onToggle, onField, onAddSet, onRemoveSet, onAddWarmup, onRemoveSetAt, onStartTimed, onPairPrev, onPairNext, onSetRowRef, onProgressionSettings, onSwap, onMoveUp, onMoveDown, canMoveUp, canMoveDown, onRemoveExercise, busy }) {
+/* §15.7's Workout line: the current unit's load is this screen's one display figure, and it is the
+   set in front of you — the same number the bar/plate chip splits. Drawn the way Home's body
+   weight draws a figure (the number, then the unit in a muted 1rem span), on the unit's own card.
+   `leadLoad` is threaded only onto the current unit's card and in Cards and List: undefined means
+   the card gets no lead treatment, while a value carries the number (null when the unit has
+   nothing to load, so a bodyweight unit prints no "0 kg" at all). */
+function LeadLoad({ value }) {
+  const S = useStore(s => s.S)
+  if (value == null) return null
+  return <div className="big accent" style={{ marginBottom: 8 }}>
+    {fmtNum(value)} <span className="muted" style={{ fontSize: '1rem' }}>{S.unit}</span>
+  </div>
+}
+
+function ExerciseBlock({ entryIdx, step, compact, dense, headOnly, leadLoad, onToggle, onField, onAddSet, onRemoveSet, onAddWarmup, onRemoveSetAt, onStartTimed, onPairPrev, onPairNext, onSetRowRef, onProgressionSettings, onSwap, onMoveUp, onMoveDown, canMoveUp, canMoveDown, onRemoveExercise, busy }) {
   const S = useStore(s => s.S)
   const working = useUI(s => s.work)
   const entry = S.active.entries[entryIdx]
@@ -158,8 +172,9 @@ function ExerciseBlock({ entryIdx, step, compact, dense, headOnly, onToggle, onF
   const barInfo = (!(bw && !added) && usesBar(ex)) ? (() => {
     const bar = barWeightFor(S, entry.id)
     if (bar == null || bar < 0) return null
-    const nextW = entry.sets.find(s => !s.done)?.w
-    const refW = nextW > 0 ? nextW : Math.max(0, ...entry.sets.map(s => s.w || 0))
+    // The set in front of you — the same number the card's display figure prints, so the two
+    // cannot drift apart.
+    const refW = weightInFront(entry.sets) ?? 0
     const split = plateSplit(refW, bar)
     const perSideText = split != null ? t('{0} per side', fmtNum(split) + ' ' + S.unit) : null
     // With no bar there is no bar weight worth naming — the chip is then just the plate math,
@@ -302,7 +317,8 @@ function ExerciseBlock({ entryIdx, step, compact, dense, headOnly, onToggle, onF
       <span><strong>{t(guidance.policyLabel)}</strong> · {t(...guidance.why)}</span>
     </button>}
     </>}
-    {!headOnly && <div className="card" style={{ marginTop: 10, marginBottom: 0 }}>
+    {!headOnly && <div className={'card' + (leadLoad ? ' card-lead' : '')} style={{ marginTop: 10, marginBottom: 0 }}>
+      <LeadLoad value={leadLoad?.value} />
       {/* the header carries the same eff3/timed sizing as the rows, or the labels drift off their
           columns */}
       <div className={'sethead' + (col3 ? ' eff3' : '') + (timed ? ' timed' : '') + (wc.steppers ? '' : ' plain')}><span className="n-sp" /><span className="w-sp">{col1.hd}</span>{col2 && <span className="r-sp">{col2.hd}</span>}{col3 && <span className="eff-sp">{col3.hd}</span>}{timed && <span className="ck-sp" />}<span className="ck-sp" /></div>
@@ -340,7 +356,7 @@ function ExerciseBlock({ entryIdx, step, compact, dense, headOnly, onToggle, onF
 // set rows underneath — volume, records and history read exactly the same data as before — this
 // table only decides where the tap and the weight land. Used when the unit is aligned (see
 // complexRounds); anything else keeps the per-movement tables and their own checks.
-function RoundsTable({ entries, unit, rounds, onToggleRound, onFieldRound, onAddRound, onRemoveRoundAt }) {
+function RoundsTable({ entries, unit, rounds, leadLoad, onToggleRound, onFieldRound, onAddRound, onRemoveRoundAt }) {
   const S = useStore(s => s.S)
   const wc = workoutControls(S)
   const head = entries[unit[0]]
@@ -374,7 +390,8 @@ function RoundsTable({ entries, unit, rounds, onToggleRound, onFieldRound, onAdd
       }],
     })
   }
-  return <div className="card cx-rounds" style={{ marginTop: 10, marginBottom: 0 }}>
+  return <div className={'card cx-rounds' + (leadLoad ? ' card-lead' : '')} style={{ marginTop: 10, marginBottom: 0 }}>
+    <LeadLoad value={leadLoad?.value} />
     <div className={'sethead' + (wc.steppers ? '' : ' plain')}>
       <span className="n-sp" />
       <span className="w-sp">{t('Weight ({0})', S.unit)}</span>
@@ -402,7 +419,7 @@ function RoundsTable({ entries, unit, rounds, onToggleRound, onFieldRound, onAdd
 // Merged is the common case: every movement shares the same set structure, so the movements keep
 // everything but their own set tables — media, tags, notes, "last time", bar maths, the progression
 // line and the ⋯ menu are all still here — and the card rounds them off with one shared table.
-function ComplexCard({ unit, dense, merged, rounds, entries, scheme, schemeText, bindExRef, bindSetRef, blockProps, onUnpair, onToggleRound, onFieldRound, onAddRound, onRemoveRoundAt, onAddWarmupAll }) {
+function ComplexCard({ unit, dense, merged, rounds, entries, scheme, schemeText, bindExRef, bindSetRef, blockProps, leadLoad, onUnpair, onToggleRound, onFieldRound, onAddRound, onRemoveRoundAt, onAddWarmupAll }) {
   return <div className="ss-card">
     <div className="ss-hd">
       <span className="row" style={{ gap: 5 }}><Icon name="link" />{t('Complex')}</span>
@@ -418,10 +435,11 @@ function ComplexCard({ unit, dense, merged, rounds, entries, scheme, schemeText,
         <ExerciseBlock entryIdx={idx} step={k + 1} compact dense={dense} headOnly={merged}
           onSetRowRef={merged ? undefined : (setIdx, el) => bindSetRef(entry, setIdx, el)}
           {...blockProps(idx)}
-          {...(merged ? { onAddWarmup: onAddWarmupAll } : {})} />
+          {...(merged ? { onAddWarmup: onAddWarmupAll } : {})}
+          leadLoad={!merged && k === 0 ? leadLoad : undefined} />
       </div>
     })}
-    {merged && <RoundsTable entries={entries} unit={unit} rounds={rounds}
+    {merged && <RoundsTable entries={entries} unit={unit} rounds={rounds} leadLoad={leadLoad}
       onToggleRound={onToggleRound} onFieldRound={onFieldRound} onAddRound={onAddRound} onRemoveRoundAt={onRemoveRoundAt} />}
   </div>
 }
@@ -574,6 +592,9 @@ function ActiveWorkout() {
   }
   // Resolved once for the unit on screen; the list layout resolves its own per unit below.
   const unitRounds = isSuperset ? roundsFor(unit) : null
+  // §15.7's one display figure and the lead fill arrive together, on the current unit's card
+  // only, and only in Cards and List: Compact keeps its dense markup and flat surface.
+  const leadLoadFor = u => dense ? undefined : { value: weightInFront((A.entries[u[0]] || {}).sets) }
 
   const mutEntry = (idx, fn) => update(s => { fn(s.active.entries[idx]) }, true)
   // Clearing an optional field drops the key rather than storing null, so a set only carries
@@ -986,6 +1007,7 @@ function ActiveWorkout() {
             {multi ? (
               <ComplexCard unit={u} dense={dense} merged={!!rounds} rounds={rounds} entries={A.entries}
                 scheme={schemeFor(u)} schemeText={schemeText} bindExRef={bindExRef} bindSetRef={bindSetRef} blockProps={blockProps}
+                leadLoad={isCur ? leadLoadFor(u) : undefined}
                 onUnpair={unpairAt}
                 onToggleRound={i => toggle(u[0], i, { round: true, unit: u })}
                 onFieldRound={(i, v) => setRoundWeight(u, i, v)}
@@ -993,7 +1015,7 @@ function ActiveWorkout() {
                 onRemoveRoundAt={i => removeRoundAt(u, i)}
                 onAddWarmupAll={() => addWarmupAll(u)} />
             ) : (
-              <ExerciseBlock entryIdx={u[0]} dense={dense}
+              <ExerciseBlock entryIdx={u[0]} dense={dense} leadLoad={isCur ? leadLoadFor(u) : undefined}
                 onPairPrev={u[0] > 0 ? () => pairAt(u[0] - 1, u[0]) : null}
                 onPairNext={u[0] < A.entries.length - 1 ? () => pairAt(u[0], u[0] + 1) : null}
                 {...blockProps(u[0])} />
@@ -1013,6 +1035,7 @@ function ActiveWorkout() {
       {isSuperset ? (
         <ComplexCard unit={unit} dense={false} merged={!!unitRounds} rounds={unitRounds} entries={A.entries}
           scheme={schemeFor(unit)} schemeText={schemeText} bindExRef={bindExRef} bindSetRef={bindSetRef} blockProps={blockProps}
+          leadLoad={leadLoadFor(unit)}
           onUnpair={unpairAt}
           onToggleRound={i => toggle(unit[0], i, { round: true, unit })}
           onFieldRound={(i, v) => setRoundWeight(unit, i, v)}
@@ -1020,7 +1043,7 @@ function ActiveWorkout() {
           onRemoveRoundAt={i => removeRoundAt(unit, i)}
           onAddWarmupAll={() => addWarmupAll(unit)} />
       ) : (
-        <ExerciseBlock entryIdx={cur} onPairPrev={onPairPrev} onPairNext={onPairNext} {...blockProps(cur)} />
+        <ExerciseBlock entryIdx={cur} onPairPrev={onPairPrev} onPairNext={onPairNext} leadLoad={leadLoadFor(unit)} {...blockProps(cur)} />
       )}
       </div>
     </>) : <div className="empty"><div className="ico"><Icon name="shuffle" /></div>{t('Freestyle workout — add your first exercise.')}</div>}

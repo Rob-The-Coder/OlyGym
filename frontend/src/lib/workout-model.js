@@ -25,6 +25,22 @@ export function isWarmupRow(set) {
 /** Is this row checked off? */
 export const hasCompletedWork = set => set?.done === true
 
+/**
+ * The set in front of you: the next unfinished row's weight, or the heaviest row once every row
+ * is ticked. The bar/plate split and the session's one display figure both read this, so the
+ * number on the bar and the number on the card cannot drift apart. Null when there is nothing
+ * to load — an empty, missing or all-zero ladder — so the caller can stay silent rather than
+ * print a 0.
+ */
+export function weightInFront(sets) {
+  if (!Array.isArray(sets)) return null
+  const next = sets.find(set => set?.done !== true)
+  const nextW = Number(next?.w)
+  if (nextW > 0) return nextW
+  const heaviest = Math.max(0, ...sets.map(set => Number(set?.w) || 0))
+  return heaviest > 0 ? heaviest : null
+}
+
 /** Actual completed load x reps. */
 export function completedVolumeOf(set) {
   if (!set?.done) return 0
