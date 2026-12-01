@@ -542,9 +542,10 @@ destructive beside primary.
 
 **Expressive list item.** The loop screens' row, shipped as `ListItem` in
 `frontend/src/components/ui.jsx` on the `m3-list-item*` classes: a 48px neutral leading slot
-(`--m3-surface-container-high` on `--m3-on-surface-variant`, a 22px glyph, `--m3-shape-m`) — never
-the accent `.lrow-i` rail — a `title-m` title at 16/500 that wraps inside its column, exactly one
-meta line at 14px that ellipsises rather than growing the row, and an optional trailing affordance.
+(`--m3-surface-container-high` on `--m3-on-surface-variant`, a 22px glyph, `--m3-shape-m`) — a
+step quieter than the neutral `.lrow-i` rail below it — a `title-m` title at 16/500 that wraps
+inside its column, exactly one meta line at 14px that ellipsises rather than growing the row, and
+an optional trailing affordance.
 The lead slot may carry a picture: Library's exercise poster is the row's poster lead, at the
 list's 56px on `--m3-shape-m`, with the neutral glyph fallback when a lift has no artwork, so the
 taller poster row stands about 80px against the 72px glyph row — one row style, with no per-screen
