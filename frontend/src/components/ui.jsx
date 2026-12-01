@@ -609,3 +609,32 @@ export function ListItem({ icon, title, meta, trailing, onClick, children, class
     </div>
   )
 }
+
+/* ============================ stat tile ============================ */
+
+// One number on one tile: an optional 14px glyph before a `label-m` label, a `title-l` figure that
+// can carry the delta colour, and one ellipsised context line, on the `--m3-shape-l` container. It
+// is the tile Home, Stats, History and Competitions will draw instead of `.tile`, one screen per
+// follow-up.
+//
+// It draws one number and nothing else: a tile never lays out a row of numbers, so the row's grid
+// stays with the row class (`.tiles`, `.home-tiles`, `.meet-tiles`, `.hist-tiles`) and a screen
+// keeps its own columns and density. It is never a tile per number with an accent fill, and never
+// a sparkline (§15.6).
+//
+// It carries no state of its own: `tappable` supplies the role, the keyboard and the click, so a
+// tile built without `onClick` is a tile to read rather than one to act on.
+export function StatTile({ icon, label, value, meta, tone, lead = false, onClick, className = '', ...rest }) {
+  return (
+    <div className={'m3-stat-tile' + (className ? ' ' + className : '') + (onClick ? ' tappable' : '')}
+      {...rest} {...tappable(onClick)}>
+      <div className="m3-stat-tile-l">
+        {icon && <Icon name={icon} />}
+        {label}
+      </div>
+      <div className={'m3-stat-tile-v' + (lead ? ' m3-stat-tile-v-lead' : '')}
+        style={tone ? { color: tone } : undefined}>{value}</div>
+      {meta && <div className="m3-stat-tile-s">{meta}</div>}
+    </div>
+  )
+}
