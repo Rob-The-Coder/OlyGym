@@ -601,6 +601,8 @@ and an artist view this app does not have; the only blur in OlyGym is the scrim.
    competitions logged has none on this screen; the effort card's two summary figures sit on the
    tiles' `title-l` role and never become tiles.
 5. **History** — month headings at `headline-s` 24/500 and session rows as expressive list items.
+   Its four stat tiles go two-by-two at every width, because a `title-l` figure cannot hold the
+   Volume total four-across.
 6. **Library** — the expressive list item and the stat tile.
 7. **Muscles** — only the type and legend roles; no new component, surface or motion.
 8. **Competitions** — the expressive list item and the stat tile.
