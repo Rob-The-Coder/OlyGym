@@ -590,16 +590,20 @@ export function ButtonGroup({ label, className = '', children, value, onSelect, 
 // content row for Plan's weeks, History's sessions and Stats' recent workouts, and the one row
 // style for that content.
 //
+// The lead slot may carry a picture instead of the glyph: Library hands its exercise poster over
+// as `lead`, unwrapped so `.list .thumb` sizes it, and `lead` wins over `icon` when a caller passes
+// both. Without a `lead`, `icon` keeps drawing the neutral tile every other caller gets.
+//
 // It is never a picker row and never a sheet row: pickers and sheets keep `.lrow`, and the
 // day-sessions sheet keeps `.item` because §15.6 forbids this row in a sheet. It does not replace
 // `.lrow` — this row is for reading a list, a calm row is for acting on one setting.
 //
 // It carries no state of its own: the caller's `onClick` is the whole interaction, spelled the way
 // every other tappable row in the app spells it (`tappable`, so a nested control keeps its keys).
-export function ListItem({ icon, title, meta, trailing, onClick, children, className = '', ...rest }) {
+export function ListItem({ lead, icon, title, meta, trailing, onClick, children, className = '', ...rest }) {
   return (
     <div className={'m3-list-item' + (className ? ' ' + className : '')} {...rest} {...tappable(onClick)}>
-      {icon && <span className="m3-list-item-lead"><Icon name={icon} /></span>}
+      {lead || (icon && <span className="m3-list-item-lead"><Icon name={icon} /></span>)}
       <div className="m3-list-item-m">
         <div className="m3-list-item-t">{title}</div>
         {meta && <div className="m3-list-item-s">{meta}</div>}

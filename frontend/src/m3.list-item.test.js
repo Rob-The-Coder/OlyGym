@@ -52,6 +52,15 @@ describe('the expressive list item', () => {
     expect(rule).toMatch(/[;\s]user-select:\s*none/)
   })
 
+  // The row's density is a floor, not a height: Library's 56px poster lead grows the row past the
+  // 68px glyph row instead of being clipped to it.
+  it('holds its density as a floor, so a taller lead grows the row', () => {
+    const rule = unique(components, ROW)[0]
+    expect(rule).toMatch(/min-height:\s*68px/)
+    expect(rule).not.toMatch(/(^|[;\s])height:/)
+    expect(rule).not.toMatch(/overflow:\s*hidden/)
+  })
+
   it('leads with a 48px neutral slot, never the accent rail', () => {
     const lead = unique(components, LEAD)
     expect(lead).toHaveLength(1)
@@ -133,5 +142,14 @@ describe('the expressive list item', () => {
     expect(bare(base)).not.toContain('.m3-list-item')
     // one density on the class itself, not a second `.list`-scoped copy of the row
     expect(rules(components).filter(([s]) => /\.list\s+\.m3-list-item/.test(s))).toHaveLength(0)
+  })
+
+  // The poster lead is sized by the list, not by the primitive: 56×56 on §15.3's 12px radius.
+  it('sizes the list picture at 56px on the 12px radius beside the row', () => {
+    const thumb = unique(components, '.list .thumb')
+    expect(thumb).toHaveLength(1)
+    expect(thumb[0]).toMatch(/width:\s*56px/)
+    expect(thumb[0]).toMatch(/height:\s*56px/)
+    expect(thumb[0]).toMatch(/border-radius:\s*12px/)
   })
 })

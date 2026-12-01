@@ -469,6 +469,18 @@ describe('ListItem', () => {
     expect(row.dataset.week).toBe('w2')
   })
 
+  // A picture lead is additive: `lead` is the row's first child, unwrapped so the list sizes it,
+  // and it wins over `icon` when a caller passes both. `icon` alone keeps the neutral tile.
+  it('lets a caller lead with a picture instead of the glyph tile', () => {
+    let row = render(<ListItem icon="calendar" title="Bench press" />)
+    expect(row.firstElementChild.classList.contains('m3-list-item-lead')).toBe(true)
+
+    row = render(<ListItem lead={<img className="thumb" data-poster />} icon="calendar" title="Bench press" />)
+    const first = row.firstElementChild
+    expect(first.hasAttribute('data-poster')).toBe(true)
+    expect(row.querySelector('.m3-list-item-lead')).toBeNull()
+  })
+
   it('is tappable the way every row in the app is', () => {
     const onClick = vi.fn()
     const row = render(<ListItem title="Week" onClick={onClick} />)
