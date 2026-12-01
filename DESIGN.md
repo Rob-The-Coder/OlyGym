@@ -602,7 +602,9 @@ and an artist view this app does not have; the only blur in OlyGym is the scrim.
    tiles' `title-l` role and never become tiles.
 5. **History** — month headings at `headline-s` 24/500 and session rows as expressive list items.
 6. **Library** — the expressive list item and the stat tile.
-7. **Muscles** — only the type and legend roles; no new component, surface or motion.
+7. **Muscles** — the legend on `label-l`, the section label on `label-m`, the row title on `body-l`
+   and its subtitle on `body-m`, all of it scoped to the explorer (`explorer-legend`,
+   `explorer-label`, `explorer-row`); no component, surface or motion was added.
 8. **Competitions** — the expressive list item and the stat tile.
 9. **Settings** — calm rows, neutral `.lrow-i` rails, and the shared progress indicator where a bar
    already exists.
