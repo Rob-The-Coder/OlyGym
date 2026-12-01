@@ -596,7 +596,9 @@ and an artist view this app does not have; the only blur in OlyGym is the scrim.
    `primary-container` surface anywhere), the button group for Move up/Move down, and no new motion.
 4. **Stats** — one display figure, the stat tiles, and the `Weight 30d` tile on a role instead of an
    inline size. Its Recent workouts rows are the same expressive list item as History's, because
-   `WorkoutRow` is shared by both.
+   `WorkoutRow` is shared by both. The best total is that display figure, and a store with no
+   competitions logged has none on this screen; the effort card's two summary figures sit on the
+   tiles' `title-l` role and never become tiles.
 5. **History** — month headings at `headline-s` 24/500 and session rows as expressive list items.
 6. **Library** — the expressive list item and the stat tile.
 7. **Muscles** — only the type and legend roles; no new component, surface or motion.
