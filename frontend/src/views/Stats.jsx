@@ -18,7 +18,7 @@ import {
   hasEffort, displayScale, scaleName, toScale, avgRir, effortSummary, effortWeeks,
   effortHistogram, isHardSet, HARD_RIR
 } from '../lib/effort.js'
-import { Button, ButtonGroup, CardHead, Segmented, SelectRow, Row } from '../components/ui.jsx'
+import { Button, ButtonGroup, CardHead, Segmented, SelectRow, Row, StatTile } from '../components/ui.jsx'
 import { competitionBests, sortedMeets, totalOf } from '../lib/competition.js'
 import { tappable } from '../lib/use-sheet-keyboard.js'
 
@@ -342,11 +342,12 @@ export default function Stats() {
 
     <div className="sech">{t('Overview')}</div>
     <div className="tiles">
-      <div className="tile"><div className="l"><Icon name="dumbbell" />{t('Workouts')}</div><div className="v">{workouts.length}</div></div>
-      <div className="tile"><div className="l"><Icon name="calendar" />{t('This month')}</div><div className="v">{monthW}</div></div>
-      <div className="tile"><div className="l"><Icon name="flame" />{t('Week streak')}</div><div className="v">{streakWeeks(S)}</div></div>
-      <div className="tile"><div className="l"><Icon name="scale" />{t('Weight 30d')}</div><div className="v" style={{ fontSize: 22, color: bwDelta30 === null ? 'inherit' : bwDeltaColor(bwDelta30, (lastBW(S) || {}).w || 0) }}>{bwDelta30 === null ? '—' : (bwDelta30 > 0 ? '+' : '') + fmtNum(bwDelta30) + ' ' + S.unit}</div></div>
-
+      <StatTile icon="dumbbell" label={t('Workouts')} value={workouts.length} />
+      <StatTile icon="calendar" label={t('This month')} value={monthW} />
+      <StatTile icon="flame" label={t('Week streak')} value={streakWeeks(S)} />
+      <StatTile icon="scale" label={t('Weight 30d')}
+        value={bwDelta30 === null ? '—' : (bwDelta30 > 0 ? '+' : '') + fmtNum(bwDelta30) + ' ' + S.unit}
+        tone={bwDelta30 === null ? undefined : bwDeltaColor(bwDelta30, (lastBW(S) || {}).w || 0)} />
     </div>
 
     <div className="card">
@@ -371,7 +372,7 @@ export default function Stats() {
         : <>
           <div className="row between" style={{ alignItems: 'flex-end', gap: 12 }}>
             <div>
-              <div className="stat-v">{meetsBests.total == null ? '—' : fmtNum(meetsBests.total) + ' ' + S.unit}</div>
+              <div className="big">{meetsBests.total == null ? '—' : <>{fmtNum(meetsBests.total)} <span className="muted" style={{ fontSize: '1rem' }}>{S.unit}</span></>}</div>
               <div className="small dim">{t('Best total')}</div>
             </div>
           </div>

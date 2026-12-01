@@ -536,6 +536,9 @@ h4.sec,.card h2{font-size:12px;font-weight:var(--m3-type-label-m-weight);letter-
    they stay as they are.
    ============================================================================ */
 .tiles{gap:12px}
+/* The effort card's two summary figures. They keep their place in the card's row and take the
+   tiles' `title-l` figure role, so the screen reads one figure size and the card keeps its pair. */
+.stat-v{font-size:22px;font-weight:var(--m3-type-title-l-weight-emphasized);letter-spacing:var(--m3-type-title-l-track);line-height:1.1}
 
 /* The three competition numbers (views/Competitions.jsx, the meet sheet and its detail) are
    Home's three-up idea with longer labels, so they keep the three-up and ellipsise the label
