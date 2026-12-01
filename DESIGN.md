@@ -545,13 +545,16 @@ destructive beside primary.
 (`--m3-surface-container-high` on `--m3-on-surface-variant`, a 22px glyph, `--m3-shape-m`) — never
 the accent `.lrow-i` rail — a `title-m` title at 16/500 that wraps inside its column, exactly one
 meta line at 14px that ellipsises rather than growing the row, and an optional trailing affordance.
-The whole row sits on the `--m3-shape-l` container at the lists' 68px floor — 72px for a one-line
-title, because the 48px lead sets the height — and carries the pressed, hover and focus layers the
-rest of the app already shares. It replaces `.item` on Plan's weeks and History's sessions, and
-`WorkoutRow` carries it to Stats' Recent workouts too because that row is shared; Library's
-exercises follow, with Competitions after the loop. It lands on those four screens in that order.
-It must never appear in pickers or sheets (they keep `.lrow`), and the day-sessions sheet keeps
-`.item` on purpose: there is never a second row style for the same content.
+The lead slot may carry a picture: Library's exercise poster is the row's poster lead, at the
+list's 56px on `--m3-shape-m`, with the neutral glyph fallback when a lift has no artwork, so the
+taller poster row stands about 80px against the 72px glyph row — one row style, with no per-screen
+density rule. The whole row sits on the `--m3-shape-l` container at the lists' 68px floor — 72px
+for a one-line title, because the 48px lead sets the height — and carries the pressed, hover and
+focus layers the rest of the app already shares. It replaces `.item` on Plan's weeks and History's
+sessions, and `WorkoutRow` carries it to Stats' Recent workouts too because that row is shared;
+Library's exercises follow, with Competitions after the loop. It lands on those four screens in
+that order. It must never appear in pickers or sheets (they keep `.lrow`), and the day-sessions
+sheet keeps `.item` on purpose: there is never a second row style for the same content.
 
 **Stat tile.** Shipped as `StatTile` in `frontend/src/components/ui.jsx` over the `m3-stat-tile*`
 classes on the `--m3-shape-l` container: at the 18px padding and 12px `label-m` label it defaults
@@ -603,7 +606,7 @@ and an artist view this app does not have; the only blur in OlyGym is the scrim.
 5. **History** — month headings at `headline-s` 24/500 and session rows as expressive list items.
    Its four stat tiles go two-by-two at every width, because a `title-l` figure cannot hold the
    Volume total four-across.
-6. **Library** — the expressive list item and the stat tile.
+6. **Library** — the expressive list item, with the exercise poster in the row's lead.
 7. **Muscles** — the legend on `label-l`, the section label on `label-m`, the row title on `body-l`
    and its subtitle on `body-m`, all of it scoped to the explorer (`explorer-legend`,
    `explorer-label`, `explorer-row`); no component, surface or motion was added.
