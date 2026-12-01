@@ -9,7 +9,7 @@ import { bwSheet, goalSheet, calendarSheet, startFlow, starterPlanSheet, bwDelta
 import LineChart from '../components/LineChart.jsx'
 import Icon from '../components/Icon.jsx'
 import TopAppBar from '../components/TopAppBar.jsx'
-import { Button, Row } from '../components/ui.jsx'
+import { Button, Row, StatTile } from '../components/ui.jsx'
 import { nextMeet, daysUntil } from '../lib/competition.js'
 import { tappable } from '../lib/use-sheet-keyboard.js'
 
@@ -115,18 +115,13 @@ export default function Home() {
 
     {/* The three numbers were three cards. They are one row now: short values, one glance. */}
     <div className="tiles home-tiles">
-      <div className="tile tappable" {...tappable(() => calendarSheet())}>
-        <div className="l"><Icon name="flame" />{t('Streak')}</div><div className="v">{streakWeeks(S)}</div><div className="s">{t('weeks')}</div>
-      </div>
-      <div className="tile tappable" {...tappable(() => calendarSheet())}>
-        <div className="l"><Icon name="calendar" />{t('This week')}</div>
-        <div className="v">{wThisWeek}{plannedPerWeek ? '/' + plannedPerWeek : ''}</div><div className="s">{t('sessions')}</div>
-      </div>
-      <div className="tile tappable" {...tappable(() => bwSheet())}>
-        <div className="l"><Icon name="scale" />{t('Weight')}</div>
-        <div className="v" style={bw && delta ? { color: bwDeltaColor(delta, bw.w) } : undefined}>{bw ? fmtNum(bw.w) : '—'}</div>
-        <div className="s">{bw ? S.unit : t('not logged')}</div>
-      </div>
+      <StatTile icon="flame" label={t('Streak')} value={streakWeeks(S)} meta={t('weeks')}
+        onClick={() => calendarSheet()} />
+      <StatTile icon="calendar" label={t('This week')} value={`${wThisWeek}${plannedPerWeek ? '/' + plannedPerWeek : ''}`}
+        meta={t('sessions')} onClick={() => calendarSheet()} />
+      <StatTile icon="scale" label={t('Weight')} value={bw ? fmtNum(bw.w) : '—'}
+        meta={bw ? S.unit : t('not logged')} tone={bw && delta ? bwDeltaColor(delta, bw.w) : undefined}
+        onClick={() => bwSheet()} />
     </div>
 
     {/* A meet ahead is the only dated event the week strip cannot show yet, so it gets a row of

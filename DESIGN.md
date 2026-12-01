@@ -554,13 +554,14 @@ It must never appear in pickers or sheets (they keep `.lrow`), and the day-sessi
 `.item` on purpose: there is never a second row style for the same content.
 
 **Stat tile.** Shipped as `StatTile` in `frontend/src/components/ui.jsx` over the `m3-stat-tile*`
-classes on the `--m3-shape-l` container: at the tiles' 18px padding, an optional 14px glyph before
-a `label-m` label, a `title-l` 22/500 figure that can carry the delta colour, the `display-s`
-36/500 lead as its one variant, one context line that ellipsises, and the shared press and hover.
-The row's grid stays with the row class (`.tiles`, `.home-tiles`, `.meet-tiles`, `.hist-tiles`), so
-a tile is one number and never a row of them. It replaces the `.tile` variants on Home, Stats,
-History and Competitions. It must never be a tile per number with an accent fill, and never a
-sparkline.
+classes on the `--m3-shape-l` container: at the 18px padding and 12px `label-m` label it defaults
+to, an optional 14px glyph before the label, a `title-l` 22/500 figure that can carry the delta
+colour, the `display-s` 36/500 lead as its one variant, one context line that ellipsises, and the
+shared press and hover. The row's grid stays with the row class (`.tiles`, `.home-tiles`,
+`.meet-tiles`, `.hist-tiles`), so a tile is one number and never a row of them, and a screen keeps
+its own density there too: Home's 12px padding and 11.5px label are its, kept so three tiles still
+fit across at 360px. It replaces the `.tile` variants on Home, Stats, History and Competitions. It
+must never be a tile per number with an accent fill, and never a sparkline.
 
 **Progress indicator.** The app's one determinate progress and loading treatment: a 6px row with four
 parts on one centreline — the wavy accent fill to the value (the mask and `m3flow` drift already in
@@ -596,7 +597,9 @@ and an artist view this app does not have; the only blur in OlyGym is the scrim.
    `primary-container` surface anywhere), the button group for Move up/Move down, and no new motion.
 4. **Stats** — one display figure, the stat tiles, and the `Weight 30d` tile on a role instead of an
    inline size. Its Recent workouts rows are the same expressive list item as History's, because
-   `WorkoutRow` is shared by both.
+   `WorkoutRow` is shared by both. The best total is that display figure, and a store with no
+   competitions logged has none on this screen; the effort card's two summary figures sit on the
+   tiles' `title-l` role and never become tiles.
 5. **History** — month headings at `headline-s` 24/500 and session rows as expressive list items.
 6. **Library** — the expressive list item and the stat tile.
 7. **Muscles** — only the type and legend roles; no new component, surface or motion.
