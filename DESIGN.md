@@ -610,7 +610,8 @@ and an artist view this app does not have; the only blur in OlyGym is the scrim.
 7. **Muscles** — the legend on `label-l`, the section label on `label-m`, the row title on `body-l`
    and its subtitle on `body-m`, all of it scoped to the explorer (`explorer-legend`,
    `explorer-label`, `explorer-row`); no component, surface or motion was added.
-8. **Competitions** — the expressive list item and the stat tile.
+8. **Competitions** — the expressive list item and the stat tile, with the meet sheet and its
+   detail keeping their `.tile` row (§15.10 item 16).
 9. **Settings** — calm rows, neutral `.lrow-i` rails, and the shared progress indicator where a bar
    already exists.
 10. **WeekEdit and the sheets** — no new components, no new shape, no new motion; the day reveal
@@ -642,7 +643,7 @@ are the ones the worktree actually has.
 | History | `.mlabel` months at 12px uppercase (`:961`); `.item` session rows; `.hist-tiles .tile .v` at 17px (`:958`). | Months to `headline-s` 24/500, sessions to expressive list items, summary tiles to stat tiles. | `shot-history-390-dark.png` |
 | Library | `.list .item` rows led by a poster thumbnail (`:232`); no 48px neutral glyph rail. | The expressive list item, after the loop screens. | `shot-library-390-dark.png` |
 | Muscles | The body map and its `.chip` legend; no card, tile or accent surface. | Only the type and legend roles change; no component, surface or motion work is added here. | `shot-muscles-390-dark.png` |
-| Competitions | `.tile` at 20px and `.meet-tiles .tile .v` at 22px (`:463`, `:459`); meet rows as `.item`. | Tiles to stat tiles, rows to the expressive list item, after the loop. | `shot-competitions-390-dark.png` |
+| Competitions | The shipped rows: every meet is an expressive list item with the 48px neutral lead (the medal once there is a total, the trophy while nothing is logged), the `date · place` meta line, and the figure in the trailing slot before the chevron — the countdown while it is ahead, the total with its unit once it is done, `No result` when nothing was logged; the three bests are stat tiles on the `.meet-tiles` row at Home's 12px/11.5px density, while the meet sheet and its detail still draw their `.tile` row under the same row class. | None — the row and the tiles ship; the two sheets' `.tile` row is §15.10 item 16. | `competitions-after-390-dark.png`, `competitions-after-360-dark.png`, `competitions-after-390-light.png`, `competitions-after-1200-dark.png` |
 | Settings | Every `.lrow-i` paints `--m3-primary-container` (`:713`); card groups at 20px. | Rails to `--m3-surface-container-highest` with `--m3-on-surface-variant` icons, groups to 16px. | `shot-settings-390-dark.png` |
 | WeekEdit | Day cards are `.item.day-card` on `--r-card` 16 (`m3.components.css:400`, `index.css:416`); the weekday is the `.seg7` Segmented (`m3.components.css:1053`); `.wday` never renders on this screen. | None — keep as is; the day reveal stays the only motion, and no component or shape changes. | `shot-weekedit-390-dark.png` |
 | Buttons | Every `.btn` is a `--m3-shape-full` pill (`:32`), set in a loose `.row` (Home's Goal/Log, Workout's Move up/Move down). | Peer actions become one connected button group with one filled button at most. | `shot-home-390-dark.png`, `shot-workout-390-dark.png` |
