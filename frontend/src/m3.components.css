@@ -1116,14 +1116,13 @@ h4.sec,.card h2{font-size:12px;font-weight:var(--m3-type-label-m-weight);letter-
 .hero-rail .wday:active{background:color-mix(in srgb,var(--m3-on-primary-container) var(--m3-state-press),transparent)}
 
 /* Three tiles rather than two-by-two: the numbers are short, and a row of three reads as one
-   glance. Below 360px the labels stop fitting and it falls back to the app's own grid. */
+   glance. The row class carries the grid and the 360px density — the tile's own 18px padding and
+   12px label are its default, so only the padding and the label that make three fit are here.
+   Below 360px the labels stop fitting and it falls back to the app's own grid. */
 .home-tiles{grid-template-columns:repeat(3,1fr);gap:8px}
 @media (max-width:359px){.home-tiles{grid-template-columns:1fr 1fr}}
-.home-tiles .tile{padding:12px}
-.home-tiles .tile .l{font-size:11.5px;gap:4px;white-space:nowrap;overflow:hidden}
-.home-tiles .tile .l .icn{font-size:14px}
-.home-tiles .tile .v{font-size:22px;margin-top:4px}
-.home-tiles .tile .s{font-size:11.5px;color:var(--m3-on-surface-variant)}
+.home-tiles .m3-stat-tile{padding:12px}
+.home-tiles .m3-stat-tile-l{font-size:11.5px;gap:4px;white-space:nowrap;overflow:hidden}
 
 
 
