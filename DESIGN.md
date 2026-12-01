@@ -553,9 +553,14 @@ exercises follow, with Competitions after the loop. It lands on those four scree
 It must never appear in pickers or sheets (they keep `.lrow`), and the day-sessions sheet keeps
 `.item` on purpose: there is never a second row style for the same content.
 
-**Stat tile.** One `label-m` label, one `title-l` figure (the single lead figure may be `display-s`),
-one context line, on `--m3-shape-l`. It replaces the `.tile` variants on Home, Stats, History and
-Competitions. It must never be a tile per number with an accent fill, and never a sparkline.
+**Stat tile.** Shipped as `StatTile` in `frontend/src/components/ui.jsx` over the `m3-stat-tile*`
+classes on the `--m3-shape-l` container: at the tiles' 18px padding, an optional 14px glyph before
+a `label-m` label, a `title-l` 22/500 figure that can carry the delta colour, the `display-s`
+36/500 lead as its one variant, one context line that ellipsises, and the shared press and hover.
+The row's grid stays with the row class (`.tiles`, `.home-tiles`, `.meet-tiles`, `.hist-tiles`), so
+a tile is one number and never a row of them. It replaces the `.tile` variants on Home, Stats,
+History and Competitions. It must never be a tile per number with an accent fill, and never a
+sparkline.
 
 **Progress indicator.** The app's one determinate progress and loading treatment: a 6px row with four
 parts on one centreline — the wavy accent fill to the value (the mask and `m3flow` drift already in
