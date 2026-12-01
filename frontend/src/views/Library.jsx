@@ -8,13 +8,13 @@ import { activeProfile, exAvailable } from '../lib/equipment.js'
 import { bestWeightFor } from '../lib/history.js'
 import { fmtNum } from '../lib/format.js'
 import { t, exerciseNameFor } from '../lib/i18n.js'
+import { imageChain } from '../lib/media.js'
 import { Thumb } from '../components/Media.jsx'
 import { exerciseDetailSheet, customExSheet } from '../sheets.jsx'
 import { libraryFilterSheet, FilterBar, AppliedFilters } from '../components/LibraryFilters.jsx'
 import Icon from '../components/Icon.jsx'
 import TopAppBar from '../components/TopAppBar.jsx'
-import { Button } from '../components/ui.jsx'
-import { tappable } from '../lib/use-sheet-keyboard.js'
+import { Button, ListItem } from '../components/ui.jsx'
 import { isFav, sortFavouritesFirst } from '../lib/favourites.js'
 
 export default function Library() {
@@ -70,17 +70,20 @@ export default function Library() {
     <AppliedFilters applied={applied} />
 
     <div className="list">
-      <div className="item" {...tappable(() => customExSheet(null, ex => exerciseDetailSheet(ex), q.trim()))}>
-        <div className="thumb thumb-x"><Icon name="sparkles" /></div>
-        <div className="grow"><div className="tt">{t('Create your own exercise')}</div><div className="ss">{t('name + body part, no video')}</div></div><Icon name="plus" className="chev" />
-      </div>
+      <ListItem icon="sparkles" title={t('Create your own exercise')} meta={t('name + body part, no video')}
+        trailing={<Icon name="plus" className="chev" />}
+        onClick={() => customExSheet(null, ex => exerciseDetailSheet(ex), q.trim())} />
       {f.slice(0, shown).map(e => {
         const best = bestWeightFor(S, e.id)
-        return <div key={e.id} className="item" {...tappable(() => exerciseDetailSheet(e))}>
-          <Thumb ex={e} />
-          <div className="grow"><div className="tt capitalize">{isFav(S, e.id) && <Icon name="starFill" className="fav-star" />}{exerciseNameFor(e)}</div><div className="ss capitalize">{t(MUSCLE_NAME[e.tg] || e.tg || e.bp)} · {t(e.eq)}</div></div>
-          {best > 0 && <span className="tag acc">{fmtNum(best)}</span>}
-        </div>
+        // The poster is the row's lead when the lift has one; a custom exercise, or a catalogue
+        // entry with no YouTube link, gets the primitive's own neutral glyph tile instead.
+        const art = imageChain(e).length > 0
+        return <ListItem key={e.id} className="capitalize"
+          title={<>{isFav(S, e.id) && <Icon name="starFill" className="fav-star" />}{exerciseNameFor(e)}</>}
+          meta={`${t(MUSCLE_NAME[e.tg] || e.tg || e.bp)} · ${t(e.eq)}`}
+          {...(art ? { lead: <Thumb ex={e} /> } : { icon: 'dumbbell' })}
+          trailing={best > 0 && <span className="tag acc">{fmtNum(best)}</span>}
+          onClick={() => exerciseDetailSheet(e)} />
       })}
       {/* Nothing matched: say which of the three things is narrowing the list, and offer the one
           tap that undoes all of it rather than making the reader hunt for the right chip. */}
