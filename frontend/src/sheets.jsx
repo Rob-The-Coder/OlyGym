@@ -16,7 +16,7 @@ import Media, { Thumb } from './components/Media.jsx'
 import LineChart from './components/LineChart.jsx'
 import Stepper from './components/Stepper.jsx'
 import Icon from './components/Icon.jsx'
-import { Button, Slider, Switch, Segmented, SelectRow, Row, TextField, NumberField, MultiSelectRow } from './components/ui.jsx'
+import { Button, Slider, Switch, Segmented, SelectRow, Row, TextField, NumberField, MultiSelectRow, ListItem } from './components/ui.jsx'
 import { DEFAULT_GLYPH } from './lib/glyphs.js'
 import BodyMap from './components/BodyMap.jsx'
 import MuscleExplorer from './components/MuscleExplorer.jsx'
@@ -1721,7 +1721,7 @@ function DaySessions({ iso, dayws, close }) {
   return <>
     <h3 style={{ marginBottom: 2 }}>{fmtDate(iso, true)}</h3>
     <div className="muted small" style={{ marginBottom: 10 }}>{t('{0} workouts', dayws.length)}</div>
-    <div className="list">{dayws.map(w => <WorkoutRow key={w.id} w={w} onClick={() => { close(); workoutDetailSheet(w) }} />)}</div>
+    <div className="list">{dayws.map(w => <WorkoutRow key={w.id} w={w} calm onClick={() => { close(); workoutDetailSheet(w) }} />)}</div>
   </>
 }
 const daySessionsSheet = (iso, dayws) => ui().openSheet(close => <DaySessions iso={iso} dayws={dayws} close={close} />)
@@ -1782,7 +1782,10 @@ function TimePicker({ value, onPick, close, title = t('Start time'), presets = S
 export const timePickerSheet = opts => ui().openSheet(close => <TimePicker {...opts} close={close} />)
 
 /* shared small workout row (used in lists) */
-export function WorkoutRow({ w, onClick }) {
+// It is the expressive list item everywhere a session is read back (History, Stats' Recent
+// workouts), and `calm` keeps the day-sessions sheet on `.item`: §15.6 forbids that row in a
+// sheet, so the opt-out belongs to the sheet's call site rather than to the primitive.
+export function WorkoutRow({ w, onClick, calm = false }) {
   const st = useStore(s => s.S)
   // A workout filed under a legacy routine has no name to look up any more — it shows its own
   // stored name and the default glyph, like a session logged since the dated weeks.
@@ -1791,19 +1794,23 @@ export function WorkoutRow({ w, onClick }) {
   // used to say only "2 PR", which told you how many and nothing else. `w.prs` is read, never
   // extended: the ids stay the stored shape and the load comes from the session's own entries.
   const prs = prLifts(w)
-  return <div className="item" {...tappable(onClick)}>
+  const meta = [fmtDate(w.d, true), ...durPart(w.end - w.start), t('{0} sets', setsDone(w)), fmtVol(w.vol, st.unit)].join(' · ')
+  const badges = prs.length > 0 && <div className="prs">
+    {prs.map(p => <span key={p.id} className="pr">
+      <Icon name="trophy" /><span className="pr-name capitalize">{EXIDX[p.id] ? exerciseNameFor(EXIDX[p.id]) : p.id}</span>{' '}
+      {t('PR')} {fmtNum(p.weight) + ' ' + st.unit}
+    </span>)}
+  </div>
+  const chev = <Icon name="chevronRight" className="chev" />
+  if (calm) return <div className="item" {...tappable(onClick)}>
     <span className="lrow-i" style={{ width: 34, height: 34, borderRadius: 8, fontSize: 19 }}><Icon name={glyph} /></span>
     <div className="grow"><div className="tt">{w.name}</div>
-      <div className="ss">{[fmtDate(w.d, true), ...durPart(w.end - w.start), t('{0} sets', setsDone(w)), fmtVol(w.vol, st.unit)].join(' · ')}</div>
-      {prs.length > 0 && <div className="prs">
-        {prs.map(p => <span key={p.id} className="pr">
-          <Icon name="trophy" /><span className="pr-name capitalize">{EXIDX[p.id] ? exerciseNameFor(EXIDX[p.id]) : p.id}</span>{' '}
-          {t('PR')} {fmtNum(p.weight) + ' ' + st.unit}
-        </span>)}
-      </div>}
+      <div className="ss">{meta}</div>
+      {badges}
     </div>
-    <Icon name="chevronRight" className="chev" />
+    {chev}
   </div>
+  return <ListItem icon={glyph} title={w.name} meta={meta} trailing={chev} onClick={onClick}>{badges}</ListItem>
 }
 
 /* ============================ workout lifecycle ============================ */

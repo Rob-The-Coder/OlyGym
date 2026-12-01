@@ -2,7 +2,7 @@
 import React, { act, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { Slider, Stepper, NumberField, numWidthCh, SLIDER_GRAB_PX, Progress, Button, ButtonGroup } from './ui.jsx'
+import { Slider, Stepper, NumberField, numWidthCh, SLIDER_GRAB_PX, Progress, Button, ButtonGroup, ListItem } from './ui.jsx'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -421,5 +421,74 @@ describe('ButtonGroup', () => {
     expect(host.querySelector('[data-leaving]')).not.toBeNull()
     act(() => root.unmount())
     expect(() => vi.advanceTimersByTime(500)).not.toThrow()
+  })
+})
+
+describe('ListItem', () => {
+  // The row is four parts in one order, and a content row is not a picker row. The keyboard and
+  // the click come from `tappable`, so these fail the moment the primitive writes its own.
+  const render = el => { act(() => root.render(el)); return host.querySelector('.m3-list-item') }
+
+  it('is one row: optional leading slot, one title, one meta line, then the children', () => {
+    const row = render(<ListItem icon="calendar" title="This week" meta="28 Sept – 4 Oct · 3 days"
+      trailing={<span data-trail />} onClick={() => {}}>
+      <span data-kid />
+    </ListItem>)
+    // the leading slot comes first and holds the glyph
+    const lead = row.firstElementChild
+    expect(lead.classList.contains('m3-list-item-lead')).toBe(true)
+    expect(lead.querySelector('svg')).toBeTruthy()
+    // one title, one meta line, in that order, inside the text column
+    expect(row.querySelectorAll('.m3-list-item-t')).toHaveLength(1)
+    expect(row.querySelector('.m3-list-item-t').textContent).toBe('This week')
+    const column = row.querySelector('.m3-list-item-m')
+    expect(column.firstElementChild.classList.contains('m3-list-item-t')).toBe(true)
+    expect(row.querySelectorAll('.m3-list-item-s')).toHaveLength(1)
+    expect(row.querySelector('.m3-list-item-s').textContent).toBe('28 Sept – 4 Oct · 3 days')
+    // the caller's badge strip sits under the meta line, inside the column
+    const kid = row.querySelector('[data-kid]')
+    expect(kid.parentElement).toBe(column)
+    expect(row.querySelector('.m3-list-item-s').nextElementSibling).toBe(kid)
+    // the trailing node is the row's last child
+    expect(row.lastElementChild.hasAttribute('data-trail')).toBe(true)
+  })
+
+  it('drops the slots it was not given, so nothing renders after the column', () => {
+    const row = render(<ListItem title="Empty week" />)
+    expect(row.querySelector('.m3-list-item-lead')).toBeNull()
+    expect(row.querySelector('.m3-list-item-s')).toBeNull()
+    expect(row.lastElementChild).toBe(row.querySelector('.m3-list-item-m'))
+    // no onClick, no button contract: a row to read, not one to act on
+    expect(row.hasAttribute('role')).toBe(false)
+    expect(row.hasAttribute('tabindex')).toBe(false)
+  })
+
+  it('keeps the caller class and passes its own attributes through', () => {
+    const row = render(<ListItem title="Week" className="mine" data-week="w2" />)
+    expect(row.classList.contains('mine')).toBe(true)
+    expect(row.dataset.week).toBe('w2')
+  })
+
+  it('is tappable the way every row in the app is', () => {
+    const onClick = vi.fn()
+    const row = render(<ListItem title="Week" onClick={onClick} />)
+    // a div, so `tappable` is the only reason a keyboard can reach it
+    expect(row.tagName).toBe('DIV')
+    expect(row.getAttribute('role')).toBe('button')
+    expect(row.getAttribute('tabindex')).toBe('0')
+
+    act(() => row.click())
+    expect(onClick).toHaveBeenCalledTimes(1)
+
+    const key = k => {
+      const e = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })
+      act(() => row.dispatchEvent(e))
+      return e
+    }
+    expect(key('Enter').defaultPrevented).toBe(true)
+    expect(onClick).toHaveBeenCalledTimes(2)
+    const space = key(' ')
+    expect(space.defaultPrevented).toBe(true)
+    expect(onClick).toHaveBeenCalledTimes(3)
   })
 })

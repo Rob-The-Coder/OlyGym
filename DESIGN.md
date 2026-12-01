@@ -497,11 +497,18 @@ options, and Stats' three range filters are its first home. It replaces the loos
 separate `.btn`s. It lands on Stats and Workout first. It must never be navigation and never
 destructive beside primary.
 
-**Expressive list item.** The loop screens' row: a 48px neutral leading glyph, a `title-m` title, one
-meta line and a trailing affordance, on the `--m3-shape-l` container. It replaces `.item` on Plan's
-weeks, History's sessions and Library's exercises, with Competitions after the loop. It lands on
-those four screens in that order. It must never appear in pickers or sheets (they keep `.lrow`), and
-there is never a second row style for the same content.
+**Expressive list item.** The loop screens' row, shipped as `ListItem` in
+`frontend/src/components/ui.jsx` on the `m3-list-item*` classes: a 48px neutral leading slot
+(`--m3-surface-container-high` on `--m3-on-surface-variant`, a 22px glyph, `--m3-shape-m`) — never
+the accent `.lrow-i` rail — a `title-m` title at 16/500 that wraps inside its column, exactly one
+meta line at 14px that ellipsises rather than growing the row, and an optional trailing affordance.
+The whole row sits on the `--m3-shape-l` container at the lists' 68px floor — 72px for a one-line
+title, because the 48px lead sets the height — and carries the pressed, hover and focus layers the
+rest of the app already shares. It replaces `.item` on Plan's weeks and History's sessions, and
+`WorkoutRow` carries it to Stats' Recent workouts too because that row is shared; Library's
+exercises follow, with Competitions after the loop. It lands on those four screens in that order.
+It must never appear in pickers or sheets (they keep `.lrow`), and the day-sessions sheet keeps
+`.item` on purpose: there is never a second row style for the same content.
 
 **Stat tile.** One `label-m` label, one `title-l` figure (the single lead figure may be `display-s`),
 one context line, on `--m3-shape-l`. It replaces the `.tile` variants on Home, Stats, History and
@@ -531,7 +538,8 @@ the same thing is not adopted.
 3. **Workout** — the current unit's `display-s` load in a `--m3-surface-container-high` card (no
    `primary-container` surface anywhere), the button group for Move up/Move down, and no new motion.
 4. **Stats** — one display figure, the stat tiles, and the `Weight 30d` tile on a role instead of an
-   inline size.
+   inline size. Its Recent workouts rows are the same expressive list item as History's, because
+   `WorkoutRow` is shared by both.
 5. **History** — month headings at `headline-s` 24/500 and session rows as expressive list items.
 6. **Library** — the expressive list item and the stat tile.
 7. **Muscles** — only the type and legend roles; no new component, surface or motion.
