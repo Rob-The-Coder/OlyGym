@@ -248,6 +248,10 @@
 .setrow{padding:10px 0}
 .setrow .stp button{height:44px}
 
+/* §15.7: the current unit's set table or rounds table is the screen's lead surface. One tone up
+   from the flat .card so the figure sits on it; the radius and the padding stay what they are. */
+.card.card-lead{background:var(--m3-surface-container-high)}
+
 
 /* ============================================================================
    Home
