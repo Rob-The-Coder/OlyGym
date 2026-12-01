@@ -150,6 +150,6 @@ describe('the expressive list item', () => {
     expect(thumb).toHaveLength(1)
     expect(thumb[0]).toMatch(/width:\s*56px/)
     expect(thumb[0]).toMatch(/height:\s*56px/)
-    expect(thumb[0]).toMatch(/border-radius:\s*12px/)
+    expect(thumb[0]).toMatch(/border-radius:\s*var\(--m3-shape-m\)/)
   })
 })

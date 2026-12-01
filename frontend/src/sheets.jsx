@@ -1803,7 +1803,7 @@ export function WorkoutRow({ w, onClick, calm = false }) {
   </div>
   const chev = <Icon name="chevronRight" className="chev" />
   if (calm) return <div className="item" {...tappable(onClick)}>
-    <span className="lrow-i" style={{ width: 34, height: 34, borderRadius: 8, fontSize: 19 }}><Icon name={glyph} /></span>
+    <span className="lrow-i" style={{ width: 34, height: 34, borderRadius: 'var(--m3-shape-s)', fontSize: 19 }}><Icon name={glyph} /></span>
     <div className="grow"><div className="tt">{w.name}</div>
       <div className="ss">{meta}</div>
       {badges}
