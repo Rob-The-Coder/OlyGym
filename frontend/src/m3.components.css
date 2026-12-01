@@ -1250,7 +1250,6 @@ h4.sec,.card h2{font-size:12px;font-weight:var(--m3-type-label-m-weight);letter-
 .dtick{width:22px;height:22px;flex:none;border-radius:var(--m3-shape-full);display:grid;place-items:center;
   background:var(--m3-primary);color:var(--m3-on-primary);font-size:13px}
 .dtick .icn{--icon-stroke:2.6}
-.hero-cta{width:100%;margin-top:12px}
 
 /* The weekday segmented: same control, less of the card. Seven full-size targets for one value
    is what made a day row two lines tall on a narrow phone. */

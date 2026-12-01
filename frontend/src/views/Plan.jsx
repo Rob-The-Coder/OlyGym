@@ -83,9 +83,8 @@ export default function Plan() {
     return <>
       <div className="sech">{t('This week')}</div>
       <div className="hero" data-week={cur.id}>
-        <div className="row between" style={{ marginBottom: 10 }}>
+        <div className="hero-hd">
           <div className="hero-lbl">{rangeLabel(cur.startIso)}</div>
-          <button className="hero-btn" aria-label={t('Edit this week')} onClick={() => open(cur.id)}><Icon name="chevronRight" /></button>
         </div>
         <div className="hero-t">{nameOf(cur)}</div>
         <div className="hero-s">{[st.days.length ? dayCount(st.days.length) : t('No days yet'), exCount(st.ex)].join(' · ')}</div>
@@ -102,7 +101,9 @@ export default function Plan() {
             <Icon name="chevronRight" className="chev" />
           </div>)}
         </div>}
-        <Button variant="tinted" className="hero-cta" onClick={() => open(cur.id)}>{t('Edit this week')}</Button>
+        <div className="hero-acts">
+          <Button variant="tinted" onClick={() => open(cur.id)}>{t('Edit this week')}</Button>
+        </div>
       </div>
     </>
   })()
