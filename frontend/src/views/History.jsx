@@ -4,13 +4,13 @@ import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { EXIDX } from '../lib/exercises.js'
 import { setsDone, workoutVolume } from '../lib/history.js'
-import { fmtVol, todayISO } from '../lib/format.js'
+import { fmtNum, todayISO } from '../lib/format.js'
 import { toCSV } from '../lib/csv.js'
 import { historyRows, historyFilename } from '../lib/history-csv.js'
 import { MOBILE, shareExport } from '../lib/mobile.js'
 import { t, dateLocale, exerciseNameFor } from '../lib/i18n.js'
 import { WorkoutRow, workoutDetailSheet, logPastWorkoutSheet } from '../sheets.jsx'
-import { Button, CardHead } from '../components/ui.jsx'
+import { Button, CardHead, StatTile } from '../components/ui.jsx'
 import Icon from '../components/Icon.jsx'
 import TopAppBar from '../components/TopAppBar.jsx'
 
@@ -77,10 +77,10 @@ export default function History() {
 
     {S.workouts.length > 0 && <>
       <div className="tiles hist-tiles">
-        <div className="tile"><div className="l">{t('Workouts')}</div><div className="v">{S.workouts.length}</div></div>
-        <div className="tile"><div className="l">{t('Sets')}</div><div className="v">{totalSets}</div></div>
-        <div className="tile"><div className="l">{t('Volume')}</div><div className="v">{fmtVol(totalVol, S.unit)}</div></div>
-        <div className="tile"><div className="l">{t('PRs')}</div><div className="v">{totalPrs}</div></div>
+        <StatTile label={t('Workouts')} value={S.workouts.length} />
+        <StatTile label={t('Sets')} value={totalSets} />
+        <StatTile label={t('Volume')} value={fmtNum(totalVol)} meta={S.unit} />
+        <StatTile label={t('PRs')} value={totalPrs} />
       </div>
 
       <div className="search" style={{ marginBottom: 4 }}>
