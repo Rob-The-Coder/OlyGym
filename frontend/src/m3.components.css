@@ -544,9 +544,10 @@ h4.sec,.card h2{font-size:12px;font-weight:var(--m3-type-label-m-weight);letter-
    tiles' `title-l` figure role, so the screen reads one figure size and the card keeps its pair. */
 .stat-v{font-size:22px;font-weight:var(--m3-type-title-l-weight-emphasized);letter-spacing:var(--m3-type-title-l-track);line-height:1.1}
 
-/* The three competition numbers (views/Competitions.jsx, the meet sheet and its detail) are
-   Home's three-up idea with longer labels, so they keep the three-up and ellipsise the label
-   instead of wrapping into 2+1 on a phone. */
+/* The three-up row Home taught, here with longer labels: three across at 8px, the label
+   ellipsised instead of wrapping into 2+1 on a phone. The grid is the row's, so the screen and the
+   two meet sheets share it; the density that follows is the sheets' `.tile` row, and the screen's
+   stat-tile density sits below the primitive. */
 .meet-tiles{grid-template-columns:repeat(3,1fr);gap:8px}
 .meet-tiles .tile{padding:12px}
 .meet-tiles .tile .l{font-size:11.5px;gap:4px;white-space:nowrap;overflow:hidden}
@@ -593,6 +594,14 @@ h4.sec,.card h2{font-size:12px;font-weight:var(--m3-type-label-m-weight);letter-
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .m3-stat-tile.tappable:active{background:color-mix(in srgb,var(--label) var(--m3-state-press),transparent)}
+
+/* Competitions' three bests are stat tiles at the density Home proved at 360px. The `.tile`
+   density above it stays: the meet sheet and its detail still draw `.tile` there, and their own
+   pass is §15.10 item 16. The tile keeps the `.tile` row's own sizing (`min-width:auto`, against
+   the primitive's `min-width:0`), because only that lets the middle track widen enough for
+   `Clean & jerk` to fit three across at 360px. */
+.meet-tiles .m3-stat-tile{padding:12px;min-width:auto}
+.meet-tiles .m3-stat-tile-l{font-size:11.5px;gap:4px;white-space:nowrap;overflow:hidden}
 
 /* ============================================================================
    Motion — Material 3 Expressive
