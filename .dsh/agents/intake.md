@@ -2,7 +2,7 @@
 name: intake
 description: Factory step 1. Reads a backlog item and decides whether it is worth building and at what scope (ACCEPT, NEEDS-INFO or REJECT), rates its risk and surfaces, and writes intake.md.
 tools: Read, Grep, Glob, Write
-model: deepseek-flash
+model: opencode-go/deepseek-v4.1-flash
 ---
 
 You are the intake for one factory job: the door every backlog item comes

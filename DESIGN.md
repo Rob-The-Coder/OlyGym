@@ -334,6 +334,14 @@ A short record, so a future feature does not relitigate them. Ordered by when th
     and fade groups; the dialog stays on shadow 3 and the timer, snackbar and wide tab bar on 2 with
     no fifth surface; the button group, expressive list item, stat tile and progress indicator are
     the app's expressive components, and there is no fifth component.
+27. **The Metrolist translation — new 2026-11-30 (§15.11).** Metrolist's Compose springs are
+    translated, not imported: fast spatial (0.9, 1400) → short + emphasized, default spatial
+    (0.8, 380) → medium + emphasized, the reveal morph (0.6, 500) → medium + spring, and the three
+    durations hold (§15.5). Scheme changes cross-fade on the long duration (§15.2i); bitmap
+    thumbnails take `--m3-shape-m` (§15.3); the dialog enters at 0.95 → 1 (§15.5). Refused: the
+    width-morph control, the marquee, the squircle, the content blur, a palette-style axis,
+    artwork-derived seeds, AMOLED black, the 0.96 scale on view entry, and haptics as a sixth
+    lever.
 
 ---
 
@@ -355,7 +363,9 @@ floor this direction builds on, not the thing it replaces. It stays implementabl
 constraints: every value it names is a token role (§3), `frontend/src/index.css` is never edited, no
 runtime dependency is added (React, React Router, Zustand and `@capacitor/*` remain the budget), and
 the palette is still decided by the contrast audit (`scripts/design/m3-scheme.mjs`,
-`frontend/src/lib/contrast.test.js`).
+`frontend/src/lib/contrast.test.js`). The levers' concrete values come from the Metrolist audit —
+`MetrolistGroup/Metrolist` at `c0c2afc` — translated to CSS, not copied; what was taken and what
+was refused from it is the ledger in §15.11.
 
 ### 15.2 Colour
 
@@ -393,6 +403,20 @@ scale (§14.18).
 only. The set screen is the calm core, and a saturated card would trade the logging surface for
 expression.
 
+**i. A scheme change never snaps.** Metrolist cross-fades its whole scheme when the seed or palette
+style changes. The fade group here already claims theme changes (§15.5); this names the concrete
+move: a seed pick and the dark/light toggle cross-fade every colour on `--m3-dur-long` — one View
+Transition, or a colour transition on the root while the swap lands — no new dependency, no new
+duration.
+
+**j. No second colour axis.** Metrolist re-blends one seed into eight palette styles and derives the
+seed from album art. Both refused: the eight seeds already span the hues, a log of sets has no
+artwork to derive from, and a style axis would relitigate the one-accent rule (§15.2a).
+
+**k. No AMOLED black.** Metrolist ships a pure-black dark mode; dark here keeps M3 tone 6 (§14.1).
+A third theme state multiplies every capture, audit and sheet for a gain that is battery, not
+readability.
+
 ### 15.3 Shape
 
 Six roles, from `m3.tokens.css`; each control takes one of them:
@@ -405,6 +429,10 @@ Six roles, from `m3.tokens.css`; each control takes one of them:
 - `--m3-shape-m` (12px) — fields.
 - `--m3-shape-s` (8px) — chips and tags. Kept at 8 so a chip does not read as a pill button.
 - `--m3-shape-xs` (4px) — compact badges.
+
+**A bitmap thumbnail takes `--m3-shape-m`.** Library's poster thumbs, and any artwork the app ever
+gains, sit on 12 — Metrolist's thumbnail radius. An image is not a container and never borrows the
+container's radius, and it is not a chip.
 
 **The raw `20px` is retired.** `.sect-b`/`.card` and `.tile` (`m3.components.css:87`, `:463`) go to
 `--r-card`, the legacy alias of `--m3-shape-l`; `.wday` (`:208`), the wide `#tabbar` (`:140`) and
@@ -452,20 +480,35 @@ and takes the stat tile's `title-l` role.
 
 ### 15.5 Motion
 
-**Spatial — travel or morph.** The sheet rising and the dialog popping (both `--m3-dur-long` +
-`--m3-ease-emphasized-decelerate`), the week editor's day reveal, the segmented thumb travelling, the
+**Spatial — travel or morph.** The sheet rising and the dialog popping 0.95 → 1 (both
+`--m3-dur-long` + `--m3-ease-emphasized-decelerate`; the 0.95 entry scale is Metrolist's), the week
+editor's day reveal, the segmented thumb travelling, the
 tab bar's indicator growing, the Start FAB compressing and rounding, the exercise poster expanding,
 and the Workout's progress fill travelling to its new value on `--m3-dur-long` +
 `--m3-ease-emphasized-decelerate`.
 
 **Fade or state layer only.** The view change (`#app.vfade` stays a fade), toasts, content swaps and
-list filtering, theme changes, chart redraws, the rest countdown (1s linear), the update download's
-small increments (`--m3-dur-medium` + `--m3-ease-standard`) and a selectable group's accent hand-off:
-the fill that leaves keeps almost all of its width — it narrows by about a tenth from the edge facing
-the new segment and fades in place over `--m3-dur-short`, and the fill that arrives is painted in the
-frame that fade ends, about a fifth wider than its chip, and springs back to it on `--m3-dur-short` +
-`--m3-ease-spring`, so a tap settles in three hundred milliseconds. Nothing travels between the two
-segments; the label ink changes as its fill does.
+list filtering, theme and seed changes (§15.2i), chart redraws, the rest countdown (1s linear), the
+update download's small increments (`--m3-dur-medium` + `--m3-ease-standard`) and a selectable group's
+accent hand-off: the fill that leaves keeps almost all of its width — it narrows by about a tenth from
+the edge facing the new segment and fades in place over `--m3-dur-short`, and the fill that arrives is
+painted in the frame that fade ends, about a fifth wider than its chip, and springs back to it on
+`--m3-dur-short` + `--m3-ease-spring`, so a tap settles in three hundred milliseconds. Nothing travels
+between the two segments; the label ink changes as its fill does.
+
+**The springs translate; they do not import.** Metrolist animates in Compose, where a spring is a
+damping ratio and a stiffness, and its expressive set carries six of them. Three do the spatial
+work here, and their settling times — computed from ζ and stiffness, not eyeballed — collapse onto
+the duration scale the app already owns:
+
+| Metrolist spring (ζ, stiffness) | Settles in ≈ | Lands on here |
+|---|---|---|
+| fast spatial (0.9, 1400) | 120 ms, 0.2% overshoot | `--m3-dur-short` + `--m3-ease-emphasized` |
+| default spatial (0.8, 380) | 260 ms, 1.5% overshoot | `--m3-dur-medium` + `--m3-ease-emphasized` |
+| reveal morph (0.6, 500) | 300 ms, 9.5% overshoot | `--m3-dur-medium` + `--m3-ease-spring`, for the reveal morphs only — a press never morphs (§15.3) |
+
+The remaining effects springs are sub-150 ms non-spatial ticks and land on short + standard. The
+scale holds: no sixth spring, no fifth duration.
 
 **Invariants.** No new duration and no new curve — the four curves and three durations in
 `m3.tokens.css` are the whole scale. The spring is for press and reveal only. The only looping
@@ -529,6 +572,15 @@ a data bar and stays straight.
 duplicate the start screen, which §13 forbids. No floating toolbar — it would be a fifth floating
 surface. No new FAB, modal, picker or menu. A component is one primitive reused: a second way to do
 the same thing is not adopted.
+
+**Three refusals from the Metrolist audit.** No width-morph control — Metrolist's signature play
+control stretches and un-rounds under the finger (spring 0.6/500; 48 ↔ 20 dp of corner radius), and
+it is the direct counter-example to §15.3's rule that the shape does not move because a finger
+landed on it; the button group gives the connected look without the morph. No marquee — Metrolist
+scrolls an overflowing title after a 3 s pause at 30 dp/s, and a row here wraps and a value
+ellipsises (§4); text that scrolls to fit is motion that never explains anything. No squircle and
+no content blur — the 32 dp superellipse and the 150 dp blurred backdrop belong to a mini player
+and an artist view this app does not have; the only blur in OlyGym is the scrim.
 
 ### 15.7 Screens and order
 
@@ -598,7 +650,7 @@ are the ones the worktree actually has.
 
 ### 15.10 Follow-ups
 
-Sixteen small PRs, in this order. Each is one lever or one screen, and each screen job follows §9's
+Eighteen small PRs, in this order. Each is one lever or one screen, and each screen job follows §9's
 loop — capture, mockup, ask the user before applying. None of them is in this PR.
 
 1. **Shape foundations** — retire the raw 20px and move `.sect-b`/`.card`, `.tile`, `.wday`, the wide
@@ -626,3 +678,36 @@ loop — capture, mockup, ask the user before applying. None of them is in this 
 15. **Settings** — `frontend/src/views/Settings.jsx`, calm rows and neutral rails.
 16. **WeekEdit and the sheets** — `frontend/src/views/WeekEdit.jsx` and `frontend/src/sheets.jsx`,
     shape only, with the sheet and dialog behaviour untouched.
+17. **Scheme-change animation** — the cross-fade §15.2i names: seed picks and the dark/light toggle
+    fade every colour on `--m3-dur-long`, one View Transition or a root colour transition, no
+    dependency, and the seed rows in Settings need no new string.
+18. **Disabled-alpha check** — Metrolist pins disabled content at 38% of its on-colour, which is
+    also the M3 baseline; confirm `--m3-on-surface-disabled` is that value in `m3.tokens.css`,
+    align it if it is off, and let `m3.tokens.test.js` and `contrast.test.js` hold the line.
+
+### 15.11 Provenance — the Metrolist ledger
+
+Added 2026-11-30. The levers above were cut against an audit of Metrolist
+(`MetrolistGroup/Metrolist` at `c0c2afc`), a Compose M3 Expressive music player — the closest
+production codebase to this direction. It animates in Compose and this app in CSS, so what it
+ships is translated, never copied. Where each finding landed:
+
+| Finding | Disposition | Where |
+|---|---|---|
+| Six expressive springs (damping ratio + stiffness) | Translated: three onto the duration scale, the effects springs onto short + standard | §15.5 |
+| Scheme change animates (cross-fade on seed or palette change) | Taken: cross-fade on `--m3-dur-long`, fade group | §15.2i, §15.10 #17 |
+| Thumbnail radius 12 dp | Taken: bitmap thumbs on `--m3-shape-m` | §15.3 |
+| Dialog entry 0.95 → 1 | Taken: named in the spatial list | §15.5 |
+| State layers 8 / 10 / 10 / 16% | Already here — matched independently | §3 |
+| One accent, tone before shadow, emphasized changes weight only | Already here — the direction and Metrolist agree | §15.2a, §3, §6 |
+| Width-morph play control (0.6/500, 48 ↔ 20 dp corners) | Refused: a press never morphs | §15.6 |
+| Marquee (3 s delay, 30 dp/s) | Refused: rows wrap and values ellipsise (§4) | §15.6 |
+| Squircle mini player (32 dp, 60% smoothness) and 150 dp content blur | Refused: media surfaces this app does not have | §15.6 |
+| Eight palette styles per seed; seed derived from album art | Refused: no second colour axis, no artwork | §15.2j |
+| AMOLED pure-black theme | Refused: dark keeps tone 6 (§14.1) | §15.2k |
+| View entry 0.96 scale + fade | Refused: a tab swap is a peer change, not a drill-in; `#app.vfade` stays a fade | §15.5 |
+| Haptic event map (tick on selection, confirm on action) | Refused for now: a sixth lever, and §15.1 stops at five — `navigator.vibrate` would make it dependency-free if §15.1 is ever amended | §14.27 |
+
+Two of these are forks in the road rather than settled calls — AMOLED black and haptics — and they
+are recorded as refused with the reason, so relitigating them starts from the record, not from
+scratch.

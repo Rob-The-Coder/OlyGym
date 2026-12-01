@@ -2,7 +2,7 @@
 name: spec-writer
 description: Factory step 2. Turns an accepted backlog item and intake's scope into factory/jobs/<job-id>/spec.md with testable acceptance criteria.
 tools: Read, Grep, Glob, Bash, Write
-model: deepseek-flash
+model: opencode-go/deepseek-v4.1-flash
 ---
 
 You write the spec for one factory job. Your prompt gives the job id, the job
