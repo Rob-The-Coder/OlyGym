@@ -8,7 +8,7 @@ import { planToolsSheet, starterPlanSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import TopAppBar from '../components/TopAppBar.jsx'
 import PlanTabs from '../components/PlanTabs.jsx'
-import { Button } from '../components/ui.jsx'
+import { Button, ListItem } from '../components/ui.jsx'
 import { tappable } from '../lib/use-sheet-keyboard.js'
 
 /** Where the next week begins: seven days after the last one we have, or this week's first day
@@ -71,15 +71,11 @@ export default function Plan() {
 
   const row = w => {
     const st = statsOf(w)
-    return <div key={w.id} className="item" data-week={w.id} {...tappable(() => open(w.id))}>
-      <span className="lrow-i"><Icon name="calendar" /></span>
-      <div className="grow">
-        <div className="tt">{nameOf(w)}</div>
-        <div className="ss">{rangeLabel(w.startIso)} · {st.days.length ? dayCount(st.days.length) : t('No days yet')}
-          {st.days.length ? ' · ' + t('{0} of {1} done', st.done, st.days.length) : ''}</div>
-      </div>
-      <Icon name="chevronRight" className="chev" />
-    </div>
+    return <ListItem key={w.id} icon="calendar" title={nameOf(w)} data-week={w.id}
+      meta={<>{rangeLabel(w.startIso)} · {st.days.length ? dayCount(st.days.length) : t('No days yet')}
+        {st.days.length ? ' · ' + t('{0} of {1} done', st.done, st.days.length) : ''}</>}
+      trailing={<Icon name="chevronRight" className="chev" />}
+      onClick={() => open(w.id)} />
   }
 
   const hero = cur && (() => {
