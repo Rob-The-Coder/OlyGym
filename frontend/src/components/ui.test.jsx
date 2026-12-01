@@ -2,7 +2,7 @@
 import React, { act, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { Slider, Stepper, NumberField, numWidthCh, SLIDER_GRAB_PX, Progress, Button, ButtonGroup, ListItem } from './ui.jsx'
+import { Slider, Stepper, NumberField, numWidthCh, SLIDER_GRAB_PX, Progress, Button, ButtonGroup, ListItem, StatTile } from './ui.jsx'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -483,6 +483,95 @@ describe('ListItem', () => {
     const key = k => {
       const e = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })
       act(() => row.dispatchEvent(e))
+      return e
+    }
+    expect(key('Enter').defaultPrevented).toBe(true)
+    expect(onClick).toHaveBeenCalledTimes(2)
+    const space = key(' ')
+    expect(space.defaultPrevented).toBe(true)
+    expect(onClick).toHaveBeenCalledTimes(3)
+  })
+})
+
+describe('StatTile', () => {
+  // The tile is three parts in one order, and a static tile is not tappable. The click and the
+  // keyboard come from `tappable`, so these fail the moment the primitive writes its own.
+  const render = el => { act(() => root.render(el)); return host.querySelector('.m3-stat-tile') }
+
+  it('is one tile: the label line, the figure, then the context line', () => {
+    const tile = render(<StatTile icon="calendar" label="Sessions" value="42" meta="this cycle" />)
+    expect(tile.children).toHaveLength(3)
+    // the label line comes first and holds the glyph before the label text
+    const label = tile.firstElementChild
+    expect(label.classList.contains('m3-stat-tile-l')).toBe(true)
+    expect(label.firstElementChild.tagName.toLowerCase()).toBe('svg')
+    expect(label.textContent).toBe('Sessions')
+    // the figure is the second part and holds only the number
+    const figure = label.nextElementSibling
+    expect(figure.classList.contains('m3-stat-tile-v')).toBe(true)
+    expect(figure.textContent).toBe('42')
+    // the context line is the last part
+    const meta = figure.nextElementSibling
+    expect(meta.classList.contains('m3-stat-tile-s')).toBe(true)
+    expect(meta.textContent).toBe('this cycle')
+    expect(figure.nextElementSibling).toBe(tile.lastElementChild)
+  })
+
+  it('drops the slots it was not given, so nothing renders after the figure', () => {
+    const tile = render(<StatTile label="Sessions" value="42" />)
+    expect(tile.querySelector('.m3-stat-tile-l .icn')).toBeNull()
+    expect(tile.querySelector('.m3-stat-tile-s')).toBeNull()
+    expect(tile.lastElementChild).toBe(tile.querySelector('.m3-stat-tile-v'))
+    // no onClick, no button contract: a tile to read, not one to act on
+    expect(tile.classList.contains('tappable')).toBe(false)
+    expect(tile.hasAttribute('role')).toBe(false)
+    expect(tile.hasAttribute('tabindex')).toBe(false)
+  })
+
+  it('marks the lead figure in a class and leaves its size to the stylesheet', () => {
+    const tile = render(<StatTile label="Body weight" value="81.4" lead />)
+    const figure = tile.querySelector('.m3-stat-tile-v')
+    expect(figure.classList.contains('m3-stat-tile-v-lead')).toBe(true)
+    expect(figure.style.fontSize).toBe('')
+  })
+
+  it('paints the figure, and only the figure, with the tone', () => {
+    const tile = render(<StatTile label="Weight 30d" value="+2.5" meta="vs. 30d ago" tone="red" lead />)
+    const figure = tile.querySelector('.m3-stat-tile-v')
+    expect(figure.style.color).toBe('red')
+    // the tone is a colour and never a size, even on the lead
+    expect(figure.style.fontSize).toBe('')
+    for (const el of [tile, tile.querySelector('.m3-stat-tile-l'), tile.querySelector('.m3-stat-tile-s')]) {
+      expect(el.style.color).toBe('')
+    }
+  })
+
+  it('leaves the figure unpainted when it has no tone', () => {
+    const tile = render(<StatTile label="Weight 30d" value="+2.5" />)
+    expect(tile.querySelector('.m3-stat-tile-v').style.color).toBe('')
+  })
+
+  it('keeps the caller class and passes its own attributes through', () => {
+    const tile = render(<StatTile label="Weeks" value="6" className="mine" data-kind="weeks" />)
+    expect(tile.classList.contains('mine')).toBe(true)
+    expect(tile.dataset.kind).toBe('weeks')
+  })
+
+  it('is tappable the way every tile in the app is', () => {
+    const onClick = vi.fn()
+    const tile = render(<StatTile label="Weeks" value="6" onClick={onClick} />)
+    // a div, so `tappable` is the only reason a keyboard can reach it
+    expect(tile.tagName).toBe('DIV')
+    expect(tile.classList.contains('tappable')).toBe(true)
+    expect(tile.getAttribute('role')).toBe('button')
+    expect(tile.getAttribute('tabindex')).toBe('0')
+
+    act(() => tile.click())
+    expect(onClick).toHaveBeenCalledTimes(1)
+
+    const key = k => {
+      const e = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })
+      act(() => tile.dispatchEvent(e))
       return e
     }
     expect(key('Enter').defaultPrevented).toBe(true)

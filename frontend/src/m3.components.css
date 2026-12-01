@@ -553,6 +553,40 @@ h4.sec,.card h2{font-size:12px;font-weight:var(--m3-type-label-m-weight);letter-
 .tile .v{font-size:30px;font-weight:var(--m3-type-display-m-weight-emphasized);letter-spacing:var(--m3-type-display-m-track)}
 .tile.tappable:active{background:color-mix(in srgb,var(--label) var(--m3-state-press),transparent)}
 
+/* The stat tile — the `StatTile` primitive in components/ui.jsx. It replaces `.tile` on Home,
+   Stats, History and Competitions one job at a time, so both classes live side by side until
+   those follow-ups land. `index.css` is not the place for it: that sheet is the legacy layer
+   this one migrates off. The row's grid stays with the row class (`.tiles`, `.home-tiles`,
+   `.meet-tiles`, `.hist-tiles`) — a tile is one stacked number, never a row of them. */
+.m3-stat-tile{
+  background:var(--surface);border-radius:var(--m3-shape-l);padding:18px;
+  min-width:0;transition:background var(--fast);
+}
+/* The `label-m` line, with the optional 14px glyph in front of it — the pair `.tile .l` and
+   `.tile .l .icn` spend today. */
+.m3-stat-tile-l{
+  color:var(--label-2);font-size:12px;font-weight:var(--m3-type-label-m-weight);
+  letter-spacing:var(--m3-type-label-m-track);line-height:1.2;
+  display:flex;align-items:center;gap:5px;
+}
+.m3-stat-tile-l .icn{font-size:14px;color:var(--label)}
+/* The `title-l` figure. The lead is the screen's one `display-s` figure (§15.6); it restates the
+   whole role, not only the size, so the variant cannot half-apply. */
+.m3-stat-tile-v{
+  font-size:22px;font-weight:var(--m3-type-title-l-weight-emphasized);
+  letter-spacing:var(--m3-type-title-l-track);line-height:1.1;margin-top:5px;
+}
+.m3-stat-tile-v-lead{
+  font-size:36px;font-weight:var(--m3-type-display-s-weight-emphasized);
+  letter-spacing:var(--m3-type-display-s-track);
+}
+/* One context line, and only one: a longer meta ellipsises instead of widening the tile. */
+.m3-stat-tile-s{
+  color:var(--label-2);font-size:11.5px;line-height:1.3;margin-top:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.m3-stat-tile.tappable:active{background:color-mix(in srgb,var(--label) var(--m3-state-press),transparent)}
+
 /* ============================================================================
    Motion — Material 3 Expressive
    ----------------------------------------------------------------------------
@@ -585,7 +619,7 @@ h4.sec,.card h2{font-size:12px;font-weight:var(--m3-type-label-m-weight);letter-
    composites over whatever background the control already has: that is the one way
    to light up a list row without replacing the surface underneath it. */
 @media (hover:hover) and (pointer:fine){
-  .btn:hover,.iconbtn:hover,.chip:hover,.lrow.tap:hover,.item:hover,.m3-list-item:hover,.tile.tappable:hover,.toast-act:hover{
+  .btn:hover,.iconbtn:hover,.chip:hover,.lrow.tap:hover,.item:hover,.m3-list-item:hover,.m3-stat-tile.tappable:hover,.tile.tappable:hover,.toast-act:hover{
     background-image:linear-gradient(color-mix(in srgb,var(--label) var(--m3-state-hover),transparent),
                                      color-mix(in srgb,var(--label) var(--m3-state-hover),transparent));
   }
