@@ -63,7 +63,7 @@ export default function MuscleExplorer({ onPick, onDetail }) {
   return <>
     <div className="card">
       <BodyMap className="tappable" body={S.body} selected={selected} onMuscle={pick} />
-      <div className="chips" style={{ marginTop: 10 }}>
+      <div className="chips explorer-legend" style={{ marginTop: 10 }}>
         {MUSCLES.map(m => <button key={m} className={'chip' + (selected === m ? ' on' : '')}
           aria-pressed={selected === m} onClick={() => pick(m)}>
           {t(MUSCLE_NAME[m])} <span className="dim">{counts[m]}</span>
@@ -77,7 +77,7 @@ export default function MuscleExplorer({ onPick, onDetail }) {
 
     {selected && <>
       <div className="row between" style={{ margin: '2px 0 10px' }}>
-        <div className="sech" style={{ margin: 0 }}>{t('Exercises for {0}', t(MUSCLE_NAME[selected]))}</div>
+        <div className="sech explorer-label" style={{ margin: 0 }}>{t('Exercises for {0}', t(MUSCLE_NAME[selected]))}</div>
         <Button size="sm" variant="ghost" onClick={() => pick(selected)}>{t('Clear selection')}</Button>
       </div>
       <div className="search" style={{ marginBottom: 10 }}><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
@@ -89,7 +89,7 @@ export default function MuscleExplorer({ onPick, onDetail }) {
         {exercises.slice(0, shown).map(e => {
           const best = bestWeightFor(S, e.id)
           const primary = musclesOf(e)[selected] === 1
-          return <div key={e.id} className="item" {...tappable(() => choose(e))}>
+          return <div key={e.id} className="item explorer-row" {...tappable(() => choose(e))}>
             <Thumb ex={e} />
             <div className="grow"><div className="tt capitalize">{isFav(S, e.id) && <Icon name="starFill" className="fav-star" />}{exerciseNameFor(e)}</div><div className="ss">{t(primary ? 'Primary target' : 'Also trains')} · <span className="capitalize">{t(MUSCLE_NAME[e.tg] || e.tg || e.bp)} · {t(e.eq)}</span></div></div>
             {onPick ? <Icon name="plus" className="chev" /> : best > 0 && <span className="tag acc">{fmtNum(best)}</span>}

@@ -1324,3 +1324,19 @@ h4.sec,.card h2{font-size:12px;font-weight:var(--m3-type-label-m-weight);letter-
 }
 .note-edit .flabel{display:flex;align-items:center;gap:6px}
 .note-pen{margin-left:auto;font-size:14px;--icon-stroke:1.8}
+
+/* ============================================================================
+   The Muscles explorer's type (follow-up 13)
+   ----------------------------------------------------------------------------
+   The legend, the section label and the result rows belong to the explorer, not
+   to a screen: `MuscleExplorer` renders them on /muscles and inside the "By
+   muscle" picker sheet, which is why the roles are scoped by hook class rather
+   than put on `.chip`, `.sech` and `.item`. Those still paint Competitions,
+   Settings, WeekEdit and the sheets, and ship in their own follow-ups. The
+   block sits last so it outranks `.chip.on` and `.sech` at equal specificity.
+   Type only: nothing here paints, spaces or shapes.
+   ============================================================================ */
+.explorer-legend .chip{font-weight:var(--m3-type-label-l-weight);letter-spacing:var(--m3-type-label-l-track)}
+.explorer-label{font-size:12px;font-weight:var(--m3-type-label-m-weight);letter-spacing:var(--m3-type-label-m-track);text-transform:none}
+.explorer-row .tt{font-weight:var(--m3-type-body-l-weight);letter-spacing:var(--m3-type-body-l-track)}
+.explorer-row .ss{font-size:14px;font-weight:var(--m3-type-body-m-weight);letter-spacing:var(--m3-type-body-m-track)}
