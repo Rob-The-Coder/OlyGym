@@ -292,7 +292,7 @@
 /* No radius of its own here. The row is clipped by the swipe-to-delete wrapper at --r-card, and
    a rounder row than its own clip leaves a sliver of the red delete button showing all the way
    round the edge — the "strange coloured outlines" (QA WS5). One radius, from one token. */
-.list .thumb{width:56px;height:56px;border-radius:12px}
+.list .thumb{width:56px;height:56px;border-radius:var(--m3-shape-m)}
 
 /* The row's best-lift PRs: one badge per lift, naming it and the load it hit. It replaced the
    "2 PR" count, so the badge carries a visible word, not colour alone. The fill is the primary
@@ -843,7 +843,9 @@ h4.sec,.card h2{font-size:12px;font-weight:var(--m3-type-label-m-weight);letter-
    instead, so the odd one is findable rather than silently averaged away. */
 .cx-card .cx-reps{flex:none;font-size:14px;font-weight:600;color:var(--label)}
 .cx-card .cx-go{flex:none;color:var(--label-2);font-size:16px;margin-right:14px}
-.cx-card .thumb{width:40px;height:40px;border-radius:10px}
+/* A member's picture is the same image as a standalone row's, not a smaller container, so it takes
+   the role §15.3 gives every bitmap thumbnail — `.list .thumb` above already sits on it. */
+.cx-card .thumb{width:40px;height:40px;border-radius:var(--m3-shape-m)}
 /* The same tip, read once for the whole complex: same ruled row, spaced under the card's head
    instead of sitting on a movement. */
 .cx-note{margin:0 14px 10px}

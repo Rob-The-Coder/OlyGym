@@ -615,7 +615,9 @@ and an artist view this app does not have; the only blur in OlyGym is the scrim.
 9. **Settings** — calm rows, neutral `.lrow-i` rails, and the shared progress indicator where a bar
    already exists.
 10. **WeekEdit and the sheets** — no new components, no new shape, no new motion; the day reveal
-    stays a spatial transition and sheets keep their behaviour.
+    stays a spatial transition and sheets keep their behaviour. Their radii are roles now: the
+    complex member's 40px thumbnail and the list's 56px one on `--m3-shape-m`, the calm row's rail on
+    `--m3-shape-s`, held by `m3.sheets-shape.test.js`.
 
 **The calm list.** No added motion while a set is in progress. Sheets keep their behaviour — no close
 button, scrim, drag, Escape and Android back, and a locked sheet swallows all four. Reduced motion is
