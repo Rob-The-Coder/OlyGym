@@ -502,13 +502,13 @@ destructive beside primary.
 (`--m3-surface-container-high` on `--m3-on-surface-variant`, a 22px glyph, `--m3-shape-m`) — never
 the accent `.lrow-i` rail — a `title-m` title at 16/500 that wraps inside its column, exactly one
 meta line at 14px that ellipsises rather than growing the row, and an optional trailing affordance.
-The whole row sits on the `--m3-shape-l` container at the lists' 68px density, and carries the
-pressed, hover and focus layers the rest of the app already shares. It replaces `.item` on Plan's
-weeks and History's sessions, and `WorkoutRow` carries it to Stats' Recent workouts too because that
-row is shared; Library's exercises follow, with Competitions after the loop. It lands on those four
-screens in that order. It must never appear in pickers or sheets (they keep `.lrow`), and the
-day-sessions sheet keeps `.item` on purpose: there is never a second row style for the same
-content.
+The whole row sits on the `--m3-shape-l` container at the lists' 68px floor — 72px for a one-line
+title, because the 48px lead sets the height — and carries the pressed, hover and focus layers the
+rest of the app already shares. It replaces `.item` on Plan's weeks and History's sessions, and
+`WorkoutRow` carries it to Stats' Recent workouts too because that row is shared; Library's
+exercises follow, with Competitions after the loop. It lands on those four screens in that order.
+It must never appear in pickers or sheets (they keep `.lrow`), and the day-sessions sheet keeps
+`.item` on purpose: there is never a second row style for the same content.
 
 **Stat tile.** One `label-m` label, one `title-l` figure (the single lead figure may be `display-s`),
 one context line, on `--m3-shape-l`. It replaces the `.tile` variants on Home, Stats, History and
