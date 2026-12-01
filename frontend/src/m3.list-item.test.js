@@ -1,10 +1,10 @@
 // The expressive list item is a stylesheet contract as much as a component: happy-dom lays nothing
 // out, so the CSS is what a test can read. The failures worth pinning are a row that shrinks below
 // the 68px density the lists already have, a leading slot that drifts off its 48px box or borrows
-// the accent `.lrow-i` rail, a title that ellipsises instead of wrapping, a meta line that grows the
-// row with a second line, a press answer invented instead of the shared state layer, and a hover or
-// focus layer copied rather than joined. `index.css` is asserted untouched: `.item` is still the
-// sheet and picker row, and this row is not a variant of it.
+// the `.lrow-i` rail's neutral fill, a title that ellipsises instead of wrapping, a meta line that
+// grows the row with a second line, a press answer invented instead of the shared state layer, and
+// a hover or focus layer copied rather than joined. `index.css` is asserted untouched: `.item` is
+// still the sheet and picker row, and this row is not a variant of it.
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -61,7 +61,7 @@ describe('the expressive list item', () => {
     expect(rule).not.toMatch(/overflow:\s*hidden/)
   })
 
-  it('leads with a 48px neutral slot, never the accent rail', () => {
+  it('leads with a 48px neutral slot, never the rail fill', () => {
     const lead = unique(components, LEAD)
     expect(lead).toHaveLength(1)
     expect(lead[0]).toMatch(/flex:\s*none/)

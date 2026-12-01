@@ -323,7 +323,7 @@
   border-radius:var(--m3-shape-l);transition:background var(--fast);
   -webkit-user-select:none;user-select:none;
 }
-/* The leading slot is neutral on purpose: the accent rail belongs to `.lrow-i`, and a list of
+/* The leading slot is neutral on purpose, as the `.lrow-i` rail below it is now, and a list of
    weeks or sessions is content, not a stack of primary actions. */
 .m3-list-item-lead{
   flex:none;width:48px;height:48px;border-radius:var(--m3-shape-m);
@@ -931,7 +931,7 @@ h4.sec,.card h2{font-size:12px;font-weight:var(--m3-type-label-m-weight);letter-
    `iconTint` prop is gone from the JSX: the tile is a role now, not a decoration. Colour is
    left for the one case where it means something: a destructive row keeps the error roles,
    M3's fixed error hue, so "Reset everything" is red under every accent. */
-.lrow-i{background:var(--m3-primary-container);color:var(--m3-on-primary-container)}
+.lrow-i{background:var(--m3-surface-container-highest);color:var(--m3-on-surface-variant)}
 
 /* A row with a help button of its own (Effort per set, in Settings). The row cannot be a button,
    so the tap target is an overlay that covers it and the help sits above the overlay: everything
